@@ -24,13 +24,13 @@
 .opening__grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; position: relative; z-index: 1; }
 .opening__eyebrow { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.85rem; color: var(--yellow); }
 .opening__eyebrow--red { color: var(--red); letter-spacing: 0.08em; }
-.opening__title { color: var(--white); font-size: clamp(2.6rem, 1.4rem + 5.8vw, 6.2rem); line-height: 0.95; margin-top: var(--s-3); }
-.opening__script { font-family: var(--font-script); font-weight: 700; color: var(--yellow); font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4.4rem); line-height: 1; transform: rotate(-2deg); margin-top: var(--s-2); text-transform: none; }
+.opening__title { color: var(--white); font-size: clamp(2.6rem, 1.2rem + 4.2vw, 5rem); line-height: 0.95; margin-top: var(--s-3); }
+.opening__script { font-family: var(--font-script); font-weight: 700; color: var(--yellow); font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.6rem); line-height: 1; transform: rotate(-2deg); margin-top: var(--s-2); text-transform: none; }
 .opening__lead { font-size: var(--fs-lead); margin-top: var(--s-4); max-width: 40ch; color: var(--mist-text); }
 .opening__text .actions { margin-top: var(--s-5); }
 .opening__photo .photo { border: 4px solid var(--white); box-shadow: 14px 14px 0 var(--yellow); transform: rotate(1.2deg); border-radius: var(--radius-card); }
 .opening__photo .photo__credit { background: rgba(7, 29, 77, 0.7); color: var(--white); }
-@media (min-width: 960px) { .opening__grid { grid-template-columns: 0.85fr 1.15fr; } }
+@media (min-width: 960px) { .opening__grid { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); } .opening .wrap.opening__grid { max-width: 92rem; } }
 
 /* ---------- Pillars strip ---------- */
 .pillars {
