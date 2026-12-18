@@ -128,7 +128,7 @@ function MissionBand() {
         <p>To end appearance-based judgement, promote positive body image and advance the <strong>dignity, confidence and social inclusion</strong> of all women and girls.</p>
       </div>
       <blockquote className="mission-band__quote">
-        <p>Compliment, Don’t Compare.<br />Stop the Insult. Start the Respect.<br />Women Deserve Respect, Not a Beauty Judgement.</p>
+        <p>Compliment, Don’t Compare.<br />Share Hope, Not Despair.<br />Women Deserve Respect, Not a Beauty Judgement.</p>
       </blockquote>
       <div className="mission-band__join">
         <h2 className="secondary">Join the Movement</h2>
