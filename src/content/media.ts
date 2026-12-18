@@ -59,7 +59,7 @@ export const media = {
     id: 'fitness-senior',
     alt: 'An older woman in glasses smiling at a fitness class, other women with yoga mats behind her.',
     brief: 'Older women at a gentle fitness class.',
-    ratio: '4 / 5', focal: '40% 35%', width: 1000,
+    ratio: '4 / 5', focal: '30% 30%', width: 1000,
     src: pexels(5992894, 1000), credit: 'Photo: Kampus Production / Pexels',
   }),
   together: slot({

@@ -17,7 +17,7 @@ function setMeta(attr: 'name' | 'property', key: string, value: string) {
 export function Seo({ title, description = DEFAULT_DESC, image, type = 'website', noindex, jsonLd }: Props) {
   const { pathname } = useLocation();
   useEffect(() => {
-    const full = title === site.name ? `${site.name} | Every Woman Is Beautiful` : `${title} | ${site.name}`;
+    const full = title === site.name ? `${site.name} | All Women Are Beautiful` : `${title} | ${site.name}`;
     document.title = full;
     const url = site.url.replace(/\/$/, '') + pathname;
     setMeta('name', 'description', description);
