@@ -17,12 +17,12 @@ export function Moderation({ user }: { user: AdminUser }) {
   const shown = tab === 'pending' ? subs.filter((s) => s.status === 'pending') : subs.filter((s) => s.status !== 'pending');
 
   async function reject(s: StorySubmission, note: string) {
-    await data.admin.update('storySubmissions', s.id, { status: 'rejected', moderatorNote: note });
-    setMsg(`“${s.title}” marked as not published.`); setOpen(null); load();
+    const r = await data.admin.update('storySubmissions', s.id, { status: 'rejected', moderatorNote: note });
+    setMsg(r.ok ? `“${s.title}” marked as not published.` : r.error); if (r.ok) setOpen(null); load();
   }
   async function unpublish(st: Story) {
-    await data.admin.update('stories', st.id, { status: 'removed' });
-    setMsg(`“${st.title}” removed from the website.`); load();
+    const r = await data.admin.update('stories', st.id, { status: 'removed' });
+    setMsg(r.ok ? `“${st.title}” removed from the website.` : r.error); load();
   }
 
   return (

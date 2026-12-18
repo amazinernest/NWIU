@@ -19,7 +19,7 @@ export function SettingsSection({ user }: { user: AdminUser }) {
       <AdminHeader title="Site content" intro="Sections that stay hidden until approved content exists." />
       <fieldset className="adm-panel" disabled={!write}>
         <legend className="adm-h2">Meet the Convener</legend>
-        <p className="small muted">The homepage section stays hidden until it is published here. Use only a biography and message Olusola Esan has approved in writing. Replace the photograph slot in src/content/media.ts.</p>
+        <p className="small muted">The homepage section stays hidden until it is published here. Use only a biography and message the Convener has approved. To change the Convener’s photograph, send the new picture to your web developer.</p>
         <label className="field"><span className="field__label">Personal message</span><textarea className="field__input" rows={4} value={s.convenerMessage} onChange={(e) => set('convenerMessage', e.target.value)} /></label>
         <label className="field"><span className="field__label">Biography</span><textarea className="field__input" rows={8} value={s.convenerBio} onChange={(e) => set('convenerBio', e.target.value)} /></label>
         <label className="check"><input type="checkbox" className="check__box" checked={s.convenerPublished} onChange={(e) => set('convenerPublished', e.target.checked)} /><span className="check__label">Publish the Convener section</span></label>

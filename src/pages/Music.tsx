@@ -15,6 +15,16 @@ function downloadLink(r: MusicRelease) {
   return { href, name };
 }
 
+/** Spotify and YouTube links become their own players. */
+function spotifyEmbed(url?: string) {
+  const m = url?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode)\/([A-Za-z0-9]+)/);
+  return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator` : null;
+}
+function youtubeEmbed(url?: string) {
+  const m = url?.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
+}
+
 export function Release({ r, counts }: { r: MusicRelease; counts?: { plays: number; downloads: number } }) {
   const counted = useRef(false);
   return (
@@ -43,13 +53,19 @@ export function Release({ r, counts }: { r: MusicRelease; counts?: { plays: numb
             Your browser cannot play this audio. <a href={r.audioUrl}>Open the file</a>.
           </audio>
         )}
+        {!r.audioUrl && spotifyEmbed(r.spotifyUrl) && (
+          <iframe className="release__spotify" title={`${r.title} on Spotify`} src={spotifyEmbed(r.spotifyUrl)!} height={r.spotifyUrl!.includes('/track/') ? 152 : 352} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
+        )}
+        {r.kind === 'Music video' && youtubeEmbed(r.youtubeUrl) && (
+          <div className="release__video"><iframe title={`${r.title} on YouTube`} src={youtubeEmbed(r.youtubeUrl)!} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen /></div>
+        )}
         <div className="release__actions">
           {r.audioUrl && r.allowDownload !== false && (
             <a className="btn btn--primary btn--small" href={downloadLink(r).href} download={downloadLink(r).name} onClick={() => data.track('download', '/music', r.id)}>
               Download
             </a>
           )}
-          {r.spotifyUrl && <a className="btn btn--quiet btn--small" href={r.spotifyUrl} target="_blank" rel="noopener noreferrer">Spotify<span className="visually-hidden"> (opens in a new tab)</span></a>}
+          {r.spotifyUrl && <a className="btn btn--quiet btn--small" href={r.spotifyUrl} target="_blank" rel="noopener noreferrer" onClick={() => data.track('play', '/music', r.id)}>Spotify<span className="visually-hidden"> (opens in a new tab)</span></a>}
           {r.appleMusicUrl && <a className="btn btn--quiet btn--small" href={r.appleMusicUrl} target="_blank" rel="noopener noreferrer">Apple Music<span className="visually-hidden"> (opens in a new tab)</span></a>}
           {r.youtubeUrl && <a className="btn btn--quiet btn--small" href={r.youtubeUrl} target="_blank" rel="noopener noreferrer">YouTube<span className="visually-hidden"> (opens in a new tab)</span></a>}
         </div>

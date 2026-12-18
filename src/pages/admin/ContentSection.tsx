@@ -3,7 +3,7 @@ import { data, can, type AdminUser, type CollectionName } from '../../lib/data';
 import { slugify } from '../../lib/validation';
 import { AdminHeader, Empty, when } from './shared';
 
-type Field = { key: string; label: string; type: 'text' | 'textarea' | 'url' | 'datetime' | 'date' | 'checkbox' | 'select' | 'multi'; options?: string[]; hint?: string; required?: boolean; upload?: string };
+type Field = { key: string; label: string; type: 'text' | 'textarea' | 'url' | 'datetime' | 'date' | 'checkbox' | 'select' | 'multi'; options?: string[]; hint?: string; required?: boolean; upload?: string; max?: number; pattern?: RegExp; patternMsg?: string };
 type Config = { name: Extract<CollectionName, 'articles' | 'events' | 'resources' | 'releases'>; title: string; intro: string; singular: string; fields: Field[]; columns: { key: string; label: string; date?: boolean }[]; blank: Record<string, unknown>; slugFrom?: string; publishDateKey?: string };
 
 export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'releases', Config> = {
@@ -11,12 +11,12 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
     name: 'articles', title: 'News articles', singular: 'article', slugFrom: 'title', publishDateKey: 'publishedAt',
     intro: 'Only published articles appear on the website. Write subheadings on their own line starting with "## ".',
     fields: [
-      { key: 'title', label: 'Title', type: 'text', required: true },
-      { key: 'standfirst', label: 'Standfirst (one or two sentences under the title)', type: 'textarea', required: true },
+      { key: 'title', label: 'Title', type: 'text', required: true, max: 200 },
+      { key: 'standfirst', label: 'Standfirst (one or two sentences under the title)', type: 'textarea', required: true, max: 400 },
       { key: 'author', label: 'Author', type: 'text', required: true, hint: 'Use a real, approved byline.' },
       { key: 'body', label: 'Article', type: 'textarea', required: true },
       { key: 'imageUrl', label: 'Featured image', type: 'url', upload: 'image/jpeg,image/png,image/webp', hint: 'Upload a picture, or paste a link. At least 1600px wide is best.' },
-      { key: 'imageAlt', label: 'Image description (alt text)', type: 'text' },
+      { key: 'imageAlt', label: 'Image description (alt text)', type: 'text', hint: 'Needed when there is a picture: describe it for people who cannot see it.' },
     ],
     columns: [{ key: 'title', label: 'Title' }, { key: 'author', label: 'Author' }, { key: 'publishedAt', label: 'Published', date: true }],
     blank: { title: '', standfirst: '', author: '', body: '', imageUrl: '', imageAlt: '', status: 'draft', slug: '' },
@@ -33,7 +33,7 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
       { key: 'online', label: 'Online event', type: 'checkbox' },
       { key: 'venue', label: 'Venue', type: 'text' },
       { key: 'city', label: 'City and country', type: 'text' },
-      { key: 'registrationUrl', label: 'Registration link', type: 'url' },
+      { key: 'registrationUrl', label: 'Registration link', type: 'url', hint: 'For example an Eventbrite or Google Form link.' },
     ],
     columns: [{ key: 'title', label: 'Title' }, { key: 'startsAt', label: 'Starts', date: true }, { key: 'city', label: 'Where' }],
     blank: { title: '', summary: '', body: '', startsAt: '', endsAt: '', online: false, venue: '', city: '', registrationUrl: '', status: 'draft', slug: '' },
@@ -63,9 +63,9 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
       { key: 'audioUrl', label: 'Song file', type: 'url', upload: 'audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/ogg', hint: 'Upload the MP3 (best) or M4A/WAV, up to 50 MB. Visitors can play it on the site.' },
       { key: 'allowDownload', label: 'Let visitors download the song', type: 'checkbox' },
       { key: 'artworkUrl', label: 'Cover artwork', type: 'url', upload: 'image/jpeg,image/png,image/webp', hint: 'A square picture, at least 1000 × 1000.' },
-      { key: 'spotifyUrl', label: 'Spotify link', type: 'url' },
-      { key: 'appleMusicUrl', label: 'Apple Music link', type: 'url' },
-      { key: 'youtubeUrl', label: 'YouTube link', type: 'url', hint: 'Videos must have captions before publishing.' },
+      { key: 'spotifyUrl', label: 'Spotify link', type: 'url', pattern: /^https:\/\/open\.spotify\.com\//, patternMsg: 'Use the link from Spotify: Share → Copy link. It starts with https://open.spotify.com/', hint: 'In Spotify: … → Share → Copy link. The Spotify player then appears on the Music page.' },
+      { key: 'appleMusicUrl', label: 'Apple Music link', type: 'url', pattern: /^https:\/\/music\.apple\.com\//, patternMsg: 'Use the link from Apple Music: Share → Copy link. It starts with https://music.apple.com/' },
+      { key: 'youtubeUrl', label: 'YouTube link', type: 'url', pattern: /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//, patternMsg: 'Use the link from YouTube: Share → Copy. It starts with https://www.youtube.com/ or https://youtu.be/', hint: 'Videos must have captions before publishing.' },
     ],
     columns: [{ key: 'title', label: 'Title' }, { key: 'kind', label: 'Type' }, { key: 'releasedOn', label: 'Released', date: true }],
     blank: { title: '', kind: 'Single', releasedOn: '', description: '', audioUrl: '', allowDownload: true, artworkUrl: '', spotifyUrl: '', appleMusicUrl: '', youtubeUrl: '', status: 'draft' },
@@ -85,8 +85,8 @@ export function ContentSection({ user, config }: { user: AdminUser; config: Conf
   async function setStatus(r: Rec, status: 'draft' | 'published') {
     const patch: Record<string, unknown> = { status };
     if (status === 'published' && config.publishDateKey && !r[config.publishDateKey]) patch[config.publishDateKey] = new Date().toISOString();
-    await data.admin.update(config.name, r.id, patch as never);
-    setMsg(`“${r.title}” ${status === 'published' ? 'is now live' : 'is now a draft and hidden from the website'}.`); load();
+    const res = await data.admin.update(config.name, r.id, patch as never);
+    setMsg(res.ok ? `“${r.title}” ${status === 'published' ? 'is now live' : 'is now a draft and hidden from the website'}.` : res.error); load();
   }
 
   if (editing) return <Editor config={config} rec={editing} onDone={(m) => { setEditing(null); setMsg(m); load(); }} />;
@@ -127,23 +127,47 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [uploading, setUploading] = useState(0);
   const isNew = !rec.id;
   const set = (k: string, val: unknown) => setV((s) => ({ ...s, [k]: val }));
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    const er: Record<string, string> = {};
-    for (const f of config.fields) if (f.required && !String(v[f.key] ?? '').trim()) er[f.key] = `${f.label} is required.`;
-    for (const f of config.fields) if (f.type === 'url' && v[f.key] && !/^https:\/\//.test(String(v[f.key]))) er[f.key] = 'Use a full link starting with https://';
-    setErrs(er); if (Object.keys(er).length) return;
-    setBusy(true);
     const out: Record<string, unknown> = { ...v };
-    if (config.slugFrom && !out.slug) out.slug = slugify(String(out[config.slugFrom]));
+    // Tidy what was typed: trim spaces, fix common link variants.
+    for (const [k, val] of Object.entries(out)) if (typeof val === 'string') out[k] = val.trim();
+    if (typeof out.youtubeUrl === 'string') out.youtubeUrl = out.youtubeUrl.replace(/^https:\/\/m\.youtube\.com\//, 'https://www.youtube.com/');
+    for (const f of config.fields) if (f.type === 'url' && typeof out[f.key] === 'string' && /^http:\/\//.test(String(out[f.key]))) out[f.key] = String(out[f.key]).replace(/^http:/, 'https:');
+
+    const er: Record<string, string> = {};
+    for (const f of config.fields) {
+      const val = String(out[f.key] ?? '');
+      if (f.required && !val) er[f.key] = `${f.label} is required.`;
+      else if (f.max && val.length > f.max) er[f.key] = `Keep this to ${f.max} characters or fewer (now ${val.length}).`;
+      else if (f.type === 'url' && val && !/^https:\/\/\S+$/.test(val)) er[f.key] = 'Use a full link starting with https://';
+      else if (f.pattern && val && !f.pattern.test(val)) er[f.key] = f.patternMsg ?? 'This link is not in the right format.';
+    }
+    if (config.name === 'articles' && out.imageUrl && !out.imageAlt) er.imageAlt = 'Describe the picture in a few words.';
+    if (config.name === 'events' && out.endsAt && out.startsAt && new Date(String(out.endsAt)) < new Date(String(out.startsAt))) er.endsAt = 'The end must be after the start.';
+    setErrs(Object.keys(er).length ? { ...er, _: 'Please check the highlighted fields.' } : {});
+    if (Object.keys(er).length) return;
+
+    // Empty optional fields are stored as "nothing", which the database accepts.
+    for (const f of config.fields) if (!f.required && ['url', 'date', 'datetime'].includes(f.type) && !out[f.key]) out[f.key] = null;
+    if (config.name === 'articles' && !out.imageUrl) { out.imageUrl = null; out.imageAlt = null; }
     for (const f of config.fields) if (f.type === 'datetime' && out[f.key]) out[f.key] = new Date(String(out[f.key])).toISOString();
+    if (config.slugFrom && !out.slug) out.slug = slugify(String(out[config.slugFrom])) || `item-${Date.now().toString(36)}`;
+    if (config.publishDateKey && out.status === 'published' && !out[config.publishDateKey]) out[config.publishDateKey] = new Date().toISOString();
+
+    setBusy(true);
     const { id, createdAt: _c, ...rest } = out;
-    const r = isNew ? await data.admin.create(config.name, rest as never) : await data.admin.update(config.name, String(id), rest as never);
+    let r = isNew ? await data.admin.create(config.name, rest as never) : await data.admin.update(config.name, String(id), rest as never);
+    if (!r.ok && isNew && rest.slug && /duplicate|already exists|unique/i.test(r.error)) {
+      rest.slug = `${String(rest.slug).slice(0, 90)}-${Date.now().toString(36).slice(-4)}`; // same title as an older item
+      r = await data.admin.create(config.name, rest as never);
+    }
     setBusy(false);
-    if (r.ok) onDone(`Saved “${String(v.title)}”. ${v.status === 'published' ? 'It is live.' : 'It is a draft.'}`);
+    if (r.ok) onDone(`Saved “${String(out.title)}”. ${out.status === 'published' ? 'It is live on the website.' : 'It is a draft, hidden from the website.'}`);
     else setErrs({ _: r.error });
   }
 
@@ -171,8 +195,8 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
               {err && <p className="field__error"><span>{err}</span></p>}
               {f.type === 'textarea' ? <textarea id={id} className="field__input" rows={f.key === 'body' ? 16 : 3} value={String(val ?? '')} onChange={(e) => set(f.key, e.target.value)} aria-invalid={!!err || undefined} />
                 : f.type === 'select' ? <select id={id} className="field__input field__select" value={String(val ?? '')} onChange={(e) => set(f.key, e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
-                : f.upload ? <UploadField id={id} accept={f.upload} value={String(val ?? '')} onChange={(u) => set(f.key, u)} invalid={!!err} />
-                : <input id={id} className="field__input" type={f.type === 'datetime' ? 'datetime-local' : f.type} value={f.type === 'datetime' && val ? String(val).slice(0, 16) : String(val ?? '')} onChange={(e) => set(f.key, e.target.value)} aria-invalid={!!err || undefined} />}
+                : f.upload ? <UploadField id={id} accept={f.upload} value={String(val ?? '')} onChange={(u) => set(f.key, u)} invalid={!!err} onBusy={(b) => setUploading((n) => n + (b ? 1 : -1))} />
+                : <input id={id} className="field__input" type={f.type === 'datetime' ? 'datetime-local' : f.type} value={f.type === 'datetime' && val ? toLocalInput(String(val)) : String(val ?? '')} onChange={(e) => set(f.key, e.target.value)} aria-invalid={!!err || undefined} />}
             </div>
           );
         })}
@@ -182,9 +206,9 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
           </div>
         </fieldset>
         <div className="actions" style={{ marginTop: 0 }}>
-          <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+          <button type="submit" className="btn btn--primary" disabled={busy || uploading > 0}>{busy ? 'Saving…' : uploading > 0 ? 'Waiting for upload…' : 'Save'}</button>
           {!isNew && (confirmDelete ? (
-            <span className="adm-confirm">Delete permanently? <button type="button" className="btn btn--quiet btn--small" onClick={async () => { await data.admin.remove(config.name, rec.id); onDone(`Deleted “${String(rec.title)}”.`); }}>Yes, delete</button> <button type="button" className="btn btn--quiet btn--small" onClick={() => setConfirmDelete(false)}>Keep it</button></span>
+            <span className="adm-confirm">Delete permanently? <button type="button" className="btn btn--quiet btn--small" onClick={async () => { const r = await data.admin.remove(config.name, rec.id); if (r.ok) onDone(`Deleted “${String(rec.title)}”. You can bring it back from Activity.`); else { setConfirmDelete(false); setErrs({ _: r.error }); } }}>Yes, delete</button> <button type="button" className="btn btn--quiet btn--small" onClick={() => setConfirmDelete(false)}>Keep it</button></span>
           ) : <button type="button" className="btn btn--quiet btn--small" onClick={() => setConfirmDelete(true)}>Delete</button>)}
         </div>
       </form>
@@ -193,16 +217,16 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
 }
 
 /** A link field with an Upload button: the file goes to the media library and its link fills the field. */
-function UploadField({ id, accept, value, onChange, invalid }: { id: string; accept: string; value: string; onChange: (url: string) => void; invalid: boolean }) {
+function UploadField({ id, accept, value, onChange, invalid, onBusy }: { id: string; accept: string; value: string; onChange: (url: string) => void; invalid: boolean; onBusy: (busy: boolean) => void }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const isAudio = accept.startsWith('audio');
   const isImage = accept.startsWith('image');
   async function pick(file: File | undefined) {
     if (!file) return;
-    setBusy(true); setMsg(`Uploading ${file.name}…`);
+    setBusy(true); onBusy(true); setMsg(`Uploading ${file.name} (${(file.size / 1048576).toFixed(1)} MB)… keep this page open.`);
     const r = await data.admin.uploadMedia(file);
-    setBusy(false);
+    setBusy(false); onBusy(false);
     if (r.ok) { onChange(r.data.url); setMsg(`Uploaded ${file.name}. Remember to press Save.`); } else setMsg(r.error);
   }
   return (
@@ -219,4 +243,12 @@ function UploadField({ id, accept, value, onChange, invalid }: { id: string; acc
       {value && isImage && <img src={value} alt="" style={{ marginTop: 8, maxWidth: 160, maxHeight: 160, borderRadius: 8, objectFit: 'cover' }} />}
     </div>
   );
+}
+
+/** A stored time (UTC) shown in the visitor's own time zone for a datetime-local box. */
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 16);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }

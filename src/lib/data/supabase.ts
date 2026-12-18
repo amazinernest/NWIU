@@ -36,7 +36,26 @@ function mapKeys<T>(obj: Record<string, unknown>, f: (k: string) => string): T {
   return Object.fromEntries(Object.entries(obj).map(([k, v]) => [f(k), v])) as T;
 }
 const camel = <T,>(rows: Record<string, unknown>[] | null): T[] => (rows ?? []).map((r) => mapKeys<T>(r, toCamel));
-const fail = (error: unknown): Result<never> => ({ ok: false, error: error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error) });
+/** Database messages, in words a non-technical editor can act on. */
+function friendly(raw: string): string {
+  const m = raw.toLowerCase();
+  if (m.includes('row-level security') || m.includes('permission denied') || m.includes('not allowed')) return 'You do not have permission to change this. Ask the super admin for access.';
+  if (m.includes('spotify_url')) return 'The Spotify link must start with https://open.spotify.com/ (in Spotify: Share → Copy link).';
+  if (m.includes('apple_music_url')) return 'The Apple Music link must start with https://music.apple.com/';
+  if (m.includes('youtube_url')) return 'The YouTube link must start with https://www.youtube.com/ or https://youtu.be/';
+  if (m.includes('registration_url') || m.includes('audio_url')) return 'Links must start with https://';
+  if (m.includes('invalid input syntax for type date') || m.includes('invalid input syntax for type timestamp')) return 'A date is not filled in correctly. Pick it again from the calendar, or leave it empty.';
+  if (m.includes('duplicate key') && m.includes('slug')) return 'Another item already has this title. Change the title slightly.';
+  if (m.includes('duplicate key')) return 'This already exists.';
+  if (m.includes('articles_check')) return 'Add a description of the picture (alt text).';
+  if (m.includes('events_check')) return 'The event must end after it starts.';
+  if (m.includes('site_settings_check')) return 'Add the Convener’s message and biography before publishing them.';
+  if (m.includes('check constraint')) return 'One of the fields is not in the right format. Please check it and try again.';
+  if (m.includes('failed to fetch') || m.includes('network')) return 'The connection dropped. Check your internet and try again.';
+  if (m.includes('jwt') || m.includes('session')) return 'Your sign-in has expired. Refresh the page and sign in again.';
+  return raw;
+}
+const fail = (error: unknown): Result<never> => ({ ok: false, error: friendly(error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error)) });
 
 export function createSupabaseService(url: string, anonKey: string): DataService {
   const sb: SupabaseClient = createClient(url, anonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
@@ -227,7 +246,11 @@ export function createSupabaseService(url: string, anonKey: string): DataService
       async uploadMedia(file) {
         const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '') || 'file';
         const name = `${Date.now().toString(36)}-${safe}`;
-        const { error } = await media().upload(name, file, { contentType: file.type, cacheControl: '31536000' });
+        const byExt: Record<string, string> = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf' };
+        const ext = (file.name.split('.').pop() ?? '').toLowerCase();
+        const contentType = byExt[ext] ?? (file.type || 'application/octet-stream');
+        if (file.size > 50 * 1024 * 1024) return { ok: false, error: `That file is ${(file.size / 1048576).toFixed(0)} MB. The limit is 50 MB: export a smaller MP3 (192 kbps is plenty).` };
+        const { error } = await media().upload(name, file, { contentType, cacheControl: '31536000' });
         if (error) return { ok: false, error: /mime|type/i.test(error.message) ? 'That kind of file is not allowed. Use JPG, PNG, WebP, SVG, PDF, or audio (MP3, M4A, WAV).' : /size|large/i.test(error.message) ? 'That file is too large (50 MB maximum).' : error.message };
         return { ok: true, data: { name, url: media().getPublicUrl(name).data.publicUrl, size: file.size, type: file.type, createdAt: new Date().toISOString() } };
       },

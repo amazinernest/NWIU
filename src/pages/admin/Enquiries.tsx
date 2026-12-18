@@ -11,6 +11,7 @@ export function Enquiries({ user }: { user: AdminUser }) {
   const [rows, setRows] = useState<Enquiry[]>([]);
   const [k, setK] = useState<EnquiryKind | 'all'>('all');
   const [open, setOpen] = useState<string | null>(null);
+  const [msg, setMsg] = useState('');
   const write = can(user, 'enquiries', 'write');
   const load = async () => setRows(await data.admin.list('enquiries'));
   useEffect(() => { load(); }, []);
@@ -19,6 +20,7 @@ export function Enquiries({ user }: { user: AdminUser }) {
     <>
       <AdminHeader title="Applications and enquiries" intro="Volunteer and ambassador applications, school and partnership requests, messages and removal requests. Removal requests must be completed within 30 days.">
         <ExportButton rows={shown.map((r) => ({ kind: r.kind, name: r.name, email: r.email, status: r.status, received: r.createdAt, ...r.fields }))} filename={`enquiries-${k}.csv`} allowed={write} />
+      <p role="status" className="adm-msg">{msg}</p>
       </AdminHeader>
       <div className="adm-tabs" role="tablist" aria-label="Type">
         {kinds.map((x) => <button key={x.k} role="tab" aria-selected={k === x.k} className="adm-tab" onClick={() => setK(x.k)}>{x.label} ({x.k === 'all' ? rows.length : rows.filter((r) => r.kind === x.k).length})</button>)}
@@ -35,7 +37,7 @@ export function Enquiries({ user }: { user: AdminUser }) {
                   <td>{r.name}<br /><span className="small muted">{r.email}</span></td>
                   <td>
                     {write ? (
-                      <select aria-label={`Status for ${r.name}`} className="field__input adm-select" value={r.status} onChange={async (e) => { await data.admin.update('enquiries', r.id, { status: e.target.value as Enquiry['status'] }); load(); }}>
+                      <select aria-label={`Status for ${r.name}`} className="field__input adm-select" value={r.status} onChange={async (e) => { const res = await data.admin.update('enquiries', r.id, { status: e.target.value as Enquiry['status'] }); setMsg(res.ok ? `${r.name}: marked ${e.target.value.replace('-', ' ')}.` : res.error); load(); }}>
                         <option value="new">New</option><option value="in-progress">In progress</option><option value="closed">Closed</option>
                       </select>
                     ) : r.status}
@@ -45,7 +47,7 @@ export function Enquiries({ user }: { user: AdminUser }) {
                 {open === r.id && (
                   <tr className="adm-detail"><td colSpan={5}>
                     <dl className="adm-facts">{Object.entries(r.fields).map(([q, a]) => <div key={q}><dt>{q}</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{a || 'Not given'}</dd></div>)}</dl>
-                    {write && <button className="btn btn--quiet btn--small" onClick={async () => { await data.admin.remove('enquiries', r.id); load(); }}>Delete this record</button>}
+                    {write && <button className="btn btn--quiet btn--small" onClick={async () => { if (!confirm(`Delete the record for ${r.name}?`)) return; const res = await data.admin.remove('enquiries', r.id); setMsg(res.ok ? `Deleted. You can bring it back from Activity.` : res.error); load(); }}>Delete this record</button>}
                   </td></tr>
                 )}
               </Fragment>
