@@ -39,7 +39,7 @@ function Group({ group, open, onOpen, onClose }: { group: NavGroup; open: boolea
         className={`hnav__btn${active ? ' is-active' : ''}`}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => (open ? onClose() : onOpen())}
+        onClick={(e) => { if (e.detail === 0) { if (open) onClose(); else onOpen(); } else onOpen(); /* a mouse click after hovering keeps it open */ }}
         onKeyDown={(e) => { if (e.key === 'Escape') { onClose(); btn.current?.focus(); } }}
       >
         {group.label}
