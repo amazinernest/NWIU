@@ -48,7 +48,10 @@ Deno.serve(async (req) => {
     if (existing) return out({ error: 'That person is already an administrator.' }, 400);
 
     let userId: string | undefined;
-    const inv = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${SITE}/admin`, data: { name } });
+    // Send the invite link back to the site the owner is using (live domain or Vercel address).
+    const origin = req.headers.get('origin');
+    const base = origin && /^https:\/\//.test(origin) ? origin : SITE;
+    const inv = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${base}/admin`, data: { name } });
     if (inv.data?.user) userId = inv.data.user.id;
     else {
       // Already has an account (for example, invited before): find it.

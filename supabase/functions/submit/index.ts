@@ -8,7 +8,7 @@
 //   TURNSTILE_SECRET_KEY                      optional until configured
 //   RESEND_API_KEY, MAIL_FROM                 optional until configured
 //   SITE_URL                                  e.g. https://www.nowomanisugly.org
-//   IP_SALT                                   any long random string
+//   IP_SALT                                   optional; defaults to a secret Supabase already holds
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -43,7 +43,7 @@ const truthy = (v: unknown) => v === true || v === 'true';
 
 async function hashIp(req: Request) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + (Deno.env.get('IP_SALT') ?? '')));
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + (Deno.env.get('IP_SALT') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '')));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
