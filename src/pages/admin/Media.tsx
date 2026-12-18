@@ -39,8 +39,8 @@ export function MediaSection({ user }: { user: AdminUser }) {
         <section className="adm-panel">
           <label className="field">
             <span className="field__label">Upload files</span>
-            <span className="field__hint">JPG, PNG, WebP, SVG, PDF or MP3, up to 25 MB each. For photographs, WebP at least 1600px wide works best.</span>
-            <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/svg+xml,application/pdf,audio/mpeg" className="field__input" disabled={busy || isDemo} onChange={(e) => upload(e.target.files)} />
+            <span className="field__hint">JPG, PNG, WebP, SVG, PDF or audio (MP3, M4A, WAV), up to 50 MB each. For photographs, WebP at least 1600px wide works best.</span>
+            <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/svg+xml,application/pdf,audio/*" className="field__input" disabled={busy || isDemo} onChange={(e) => upload(e.target.files)} />
           </label>
           {isDemo && <p className="small muted">The preview cannot store files. Uploads work on the live site.</p>}
           {busy && <p className="small" role="status">Uploading…</p>}

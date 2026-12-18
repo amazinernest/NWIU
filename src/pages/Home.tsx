@@ -10,6 +10,7 @@ import { Loading, LoadError } from '../components/Bits';
 import { data } from '../lib/data';
 import { useAsync, formatDate, readingTime } from '../lib/hooks';
 import { site, storyThemes } from '../content/site';
+import { Release } from './Music';
 import { heroFaces } from '../content/media';
 import { Fragment, type CSSProperties } from 'react';
 
@@ -320,22 +321,16 @@ function Involved() {
 }
 
 function MusicSection() {
-  const { data: s } = useAsync(() => data.settings());
   const { data: releases } = useAsync(() => data.releases());
-  if (!s?.musicPublished || !releases?.length) return null; // hidden until genuine media exists
-  const r = releases[0];
+  if (!releases?.length) return null; // appears once a release is published
   return (
     <section className="music-home section band-surface" aria-labelledby="music-title">
-      <div className="wrap music-home__grid">
-        <div>
+      <div className="wrap">
+        <div className="music-home__head">
           <h2 id="music-title" className="major">The Sound of the Movement</h2>
-          <p className="lead">Music gives the message another voice.</p>
+          <Link to="/music" className="text-link">All music <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
-        <div>
-          <h3 className="secondary">{r.title}</h3>
-          <p className="muted">{r.kind}{r.releasedOn ? `, released ${formatDate(r.releasedOn)}` : ''}</p>
-          <Link to="/music" className="text-link">Listen <span className="arrow" aria-hidden="true">→</span></Link>
-        </div>
+        <ul className="releases" role="list" style={{ marginTop: 24 }}><Release r={releases[0]} /></ul>
       </div>
     </section>
   );

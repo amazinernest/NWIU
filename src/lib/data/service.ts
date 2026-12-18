@@ -1,7 +1,6 @@
 import type {
   AdminUser, Article, MediaFile, CollectionName, Collections, EnquiryKind, EventItem, MusicRelease, Resource,
-  Result, Role, SiteSettings, SpamGuard, Story, StoryInput,
-} from './types';
+  Result, Role, SiteSettings, SpamGuard, Story, StoryInput, SiteStats, TrackKind } from './types';
 
 export interface PublicApi {
   publishedStories(): Promise<Story[]>;
@@ -12,6 +11,8 @@ export interface PublicApi {
   event(slug: string): Promise<EventItem | null>;
   resources(): Promise<Resource[]>;
   releases(): Promise<MusicRelease[]>;
+  /** Counts a page view, music play or download. Never throws, never waits. */
+  track(kind: TrackKind, path: string, releaseId?: string): void;
   settings(): Promise<SiteSettings>;
   /** Count of stored, validated pledges. Null when the backend cannot say. */
   pledgeCount(): Promise<number | null>;
@@ -48,6 +49,9 @@ export interface AdminApi {
   removeMedia(name: string): Promise<Result>;
 
   /** Owner only: invite a new administrator by email, or remove one. */
+  /** Visitor and music figures for the dashboard. */
+  stats(days: number): Promise<SiteStats | null>;
+
   inviteAdmin(input: { email: string; name: string; role: Role }): Promise<Result<{ invited: boolean }>>;
   removeAdmin(id: string): Promise<Result>;
 

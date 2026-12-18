@@ -1,45 +1,85 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { primaryNav, secondaryNav } from '../content/site';
+import { navGroups, type NavGroup } from '../content/site';
 
 export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
     <Link to="/" className={`logo${onDark ? ' logo--dark' : ''}`}>
-      <span className="logo__name">No Woman Is Ugly</span>{' '}
-      <span className="logo__sub">Movement</span>
+      <span className="logo__mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <circle cx="20" cy="20" r="20" fill="#0b2a6b" />
+          <path d="M8 26c5 5 19 5 24 0" fill="none" stroke="#ffc72c" strokeWidth="3" strokeLinecap="round" />
+          <text x="20" y="22" textAnchor="middle" fontFamily="Bowlby One, Arial Black, sans-serif" fontSize="11" fill="#fff">NWIU</text>
+        </svg>
+      </span>
+      <span className="logo__words">
+        <span className="logo__name">No Woman Is Ugly</span>{' '}
+        <span className="logo__sub">Movement</span>
+      </span>
       <span className="visually-hidden">, home</span>
     </Link>
   );
 }
 
-function MoreMenu() {
-  const [open, setOpen] = useState(false);
+const Chevron = () => (
+  <svg className="hnav__chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+);
+
+function Group({ group, open, onOpen, onClose }: { group: NavGroup; open: boolean; onOpen: () => void; onClose: () => void }) {
   const id = useId();
-  const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
+  const active = group.items.some((i) => pathname === i.to || pathname.startsWith(i.to + '/'));
+  const wide = group.items.length > 4;
+  return (
+    <li className="hnav__item" onMouseEnter={onOpen} onMouseLeave={onClose}>
+      <button
+        ref={btn}
+        type="button"
+        className={`hnav__btn${active ? ' is-active' : ''}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => (open ? onClose() : onOpen())}
+        onKeyDown={(e) => { if (e.key === 'Escape') { onClose(); btn.current?.focus(); } }}
+      >
+        {group.label}
+        <Chevron />
+      </button>
+      <div id={id} className={`hnav__panel${wide ? ' hnav__panel--wide' : ''}`} hidden={!open}>
+        <ul role="list">
+          {group.items.map((i) => (
+            <li key={i.to}>
+              <NavLink to={i.to} end className="hnav__link" onKeyDown={(e) => { if (e.key === 'Escape') { onClose(); btn.current?.focus(); } }}>
+                <span className="hnav__link-label">{i.label}</span>
+                {i.note && <span className="hnav__link-note">{i.note}</span>}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+function DesktopNav() {
+  const [open, setOpen] = useState<string | null>(null);
+  const wrap = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(null), [pathname]);
   useEffect(() => {
     if (!open) return;
-    const onDoc = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    const onDoc = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(null); };
     document.addEventListener('mousedown', onDoc);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
+    return () => document.removeEventListener('mousedown', onDoc);
   }, [open]);
-  const active = secondaryNav.some((n) => pathname.startsWith(n.to));
   return (
-    <div className="more" ref={wrap} onBlur={(e) => { if (!wrap.current?.contains(e.relatedTarget as Node)) setOpen(false); }}>
-      <button ref={btn} type="button" className={`nav__link more__btn${active ? ' is-active' : ''}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        More
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-      </button>
-      <ul id={id} className="more__panel" hidden={!open}>
-        {secondaryNav.map((n) => (
-          <li key={n.to}><NavLink to={n.to} className="more__link">{n.label}</NavLink></li>
+    <nav className="hnav" aria-label="Main" ref={wrap} onBlur={(e) => { if (!wrap.current?.contains(e.relatedTarget as Node)) setOpen(null); }}>
+      <ul className="hnav__list" role="list">
+        {navGroups.map((g) => (
+          <Group key={g.label} group={g} open={open === g.label} onOpen={() => setOpen(g.label)} onClose={() => setOpen((o) => (o === g.label ? null : o))} />
         ))}
       </ul>
-    </div>
+    </nav>
   );
 }
 
@@ -75,17 +115,17 @@ function MobileMenu({ open, onClose, returnFocus }: { open: boolean; onClose: ()
         </button>
       </div>
       <nav className="mnav__body wrap" aria-label="Main">
-        <ul className="mnav__primary">
-          {primaryNav.map((n) => (
-            <li key={n.to}><NavLink to={n.to} end={n.to === '/'} onClick={onClose}>{n.label}</NavLink></li>
+        <Link to="/campaigns/pledge" className="btn btn--primary mnav__cta" onClick={onClose}>Join the Movement</Link>
+        <div className="mnav__groups">
+          {navGroups.map((g) => (
+            <section key={g.label} className="mnav__group" aria-label={g.label}>
+              <h2 className="mnav__h">{g.label}</h2>
+              <ul role="list">
+                {g.items.map((i) => <li key={i.to}><NavLink to={i.to} end onClick={onClose}>{i.label}</NavLink></li>)}
+              </ul>
+            </section>
           ))}
-        </ul>
-        <ul className="mnav__secondary">
-          {secondaryNav.map((n) => (
-            <li key={n.to}><NavLink to={n.to} onClick={onClose}>{n.label}</NavLink></li>
-          ))}
-        </ul>
-        <Link to="/campaigns/pledge" className="btn btn--light mnav__cta" onClick={onClose}>Join the Movement</Link>
+        </div>
       </nav>
     </div>
   );
@@ -100,14 +140,7 @@ export function Header() {
     <header className="header">
       <div className="header__inner wrap">
         <Logo />
-        <nav className="nav" aria-label="Main">
-          <ul className="nav__list">
-            {primaryNav.map((n) => (
-              <li key={n.to}><NavLink to={n.to} end={n.to === '/'} className="nav__link">{n.label}</NavLink></li>
-            ))}
-            <li><MoreMenu /></li>
-          </ul>
-        </nav>
+        <DesktopNav />
         <Link to="/campaigns/pledge" className="btn btn--primary header__cta">Join the Movement</Link>
         <button ref={burger} type="button" className="burger" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
           <span>Menu</span>

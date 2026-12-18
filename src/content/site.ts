@@ -17,22 +17,37 @@ export const site = {
 
 export type NavItem = { label: string; to: string };
 
-export const primaryNav: NavItem[] = [
-  { label: 'Our Movement', to: '/our-movement' },
-  { label: 'Campaigns', to: '/campaigns' },
-  { label: 'Beautiful Faces', to: '/beautiful-faces' },
-  { label: 'Education', to: '/education' },
-  { label: 'Fit & Wellness', to: '/fit-and-wellness' },
-  { label: 'Get Involved', to: '/get-involved' },
-];
+export type NavLinkItem = NavItem & { note?: string };
+export type NavGroup = { label: string; items: NavLinkItem[] };
 
-export const secondaryNav: NavItem[] = [
-  { label: 'Music', to: '/music' },
-  { label: 'Events', to: '/events' },
-  { label: 'News', to: '/news' },
-  { label: 'Resources', to: '/resources' },
-  { label: 'Contact', to: '/contact' },
-  { label: 'Support Us', to: '/support-us' },
+/** The header: four groups, each opening a short panel. */
+export const navGroups: NavGroup[] = [
+  { label: 'About', items: [
+    { label: 'Our Movement', to: '/our-movement', note: 'Who we are and why we exist' },
+    { label: 'Vision & Mission', to: '/our-movement/vision-and-mission', note: 'What we are working towards' },
+    { label: 'Meet the Convener', to: '/our-movement/convener', note: 'Olusola Esan' },
+    { label: 'Contact Us', to: '/contact', note: 'Write to the team' },
+  ] },
+  { label: 'Our Work', items: [
+    { label: 'Campaigns', to: '/campaigns', note: 'Compliment, Don’t Compare and more' },
+    { label: 'Beautiful Faces', to: '/beautiful-faces', note: 'Real stories from real women' },
+    { label: 'Education', to: '/education', note: 'Schools, teachers and parents' },
+    { label: 'Fit & Wellness', to: '/fit-and-wellness', note: 'Move, celebrate and connect' },
+    { label: 'Resources', to: '/resources', note: 'Guides and lesson plans' },
+  ] },
+  { label: 'Media', items: [
+    { label: 'News', to: '/news', note: 'Articles and updates' },
+    { label: 'Events', to: '/events', note: 'Sessions, talks and gatherings' },
+    { label: 'Music', to: '/music', note: 'The sound of the movement' },
+  ] },
+  { label: 'Get Involved', items: [
+    { label: 'Ways to Get Involved', to: '/get-involved', note: 'Find your place in the movement' },
+    { label: 'Volunteer', to: '/get-involved/volunteer', note: 'Give your time and skills' },
+    { label: 'Become an Ambassador', to: '/get-involved/ambassador', note: 'Carry the message where you are' },
+    { label: 'Partner With Us', to: '/get-involved/partner', note: 'Organisations, schools and brands' },
+    { label: 'Share Your Story', to: '/share-your-story', note: 'Tell us what changed for you' },
+    { label: 'Support Us', to: '/support-us', note: 'Fund the work' },
+  ] },
 ];
 
 export const footerNav: NavItem[] = [

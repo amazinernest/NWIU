@@ -3,7 +3,7 @@ import { data, can, type AdminUser, type CollectionName } from '../../lib/data';
 import { slugify } from '../../lib/validation';
 import { AdminHeader, Empty, when } from './shared';
 
-type Field = { key: string; label: string; type: 'text' | 'textarea' | 'url' | 'datetime' | 'date' | 'checkbox' | 'select' | 'multi'; options?: string[]; hint?: string; required?: boolean };
+type Field = { key: string; label: string; type: 'text' | 'textarea' | 'url' | 'datetime' | 'date' | 'checkbox' | 'select' | 'multi'; options?: string[]; hint?: string; required?: boolean; upload?: string };
 type Config = { name: Extract<CollectionName, 'articles' | 'events' | 'resources' | 'releases'>; title: string; intro: string; singular: string; fields: Field[]; columns: { key: string; label: string; date?: boolean }[]; blank: Record<string, unknown>; slugFrom?: string; publishDateKey?: string };
 
 export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'releases', Config> = {
@@ -15,7 +15,7 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
       { key: 'standfirst', label: 'Standfirst (one or two sentences under the title)', type: 'textarea', required: true },
       { key: 'author', label: 'Author', type: 'text', required: true, hint: 'Use a real, approved byline.' },
       { key: 'body', label: 'Article', type: 'textarea', required: true },
-      { key: 'imageUrl', label: 'Featured image URL', type: 'url', hint: 'Upload in the media library first. WebP, at least 1600px wide.' },
+      { key: 'imageUrl', label: 'Featured image', type: 'url', upload: 'image/jpeg,image/png,image/webp', hint: 'Upload a picture, or paste a link. At least 1600px wide is best.' },
       { key: 'imageAlt', label: 'Image description (alt text)', type: 'text' },
     ],
     columns: [{ key: 'title', label: 'Title' }, { key: 'author', label: 'Author' }, { key: 'publishedAt', label: 'Published', date: true }],
@@ -46,7 +46,7 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
       { key: 'description', label: 'Description', type: 'textarea', required: true },
       { key: 'audience', label: 'Who it is for', type: 'multi', options: ['Schools', 'Teachers', 'Parents and carers', 'Young people', 'Youth organisations'] },
       { key: 'format', label: 'Format', type: 'text', hint: 'For example "Lesson plan (PDF)".' },
-      { key: 'fileUrl', label: 'File URL', type: 'url', hint: 'Upload the PDF to the resources storage bucket and paste its public link.' },
+      { key: 'fileUrl', label: 'File (PDF)', type: 'url', upload: 'application/pdf', hint: 'Upload the PDF, or paste a link to it.' },
       { key: 'inDevelopment', label: 'Still in development', type: 'checkbox' },
     ],
     columns: [{ key: 'title', label: 'Title' }, { key: 'format', label: 'Format' }],
@@ -54,19 +54,21 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
   },
   releases: {
     name: 'releases', title: 'Music releases', singular: 'release',
-    intro: 'Add only real, released music with working links. The music section on the homepage stays hidden until you also switch it on in Site content.',
+    intro: 'Upload a song, add its cover and press Published. It appears on the Music page and on the homepage straight away. Plays and downloads are counted under Statistics.',
     fields: [
       { key: 'title', label: 'Title', type: 'text', required: true },
       { key: 'kind', label: 'Type', type: 'select', options: ['Anthem', 'Single', 'Album', 'Music video'] },
       { key: 'releasedOn', label: 'Release date', type: 'date' },
       { key: 'description', label: 'Description', type: 'textarea' },
-      { key: 'artworkUrl', label: 'Artwork URL', type: 'url' },
+      { key: 'audioUrl', label: 'Song file', type: 'url', upload: 'audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/ogg', hint: 'Upload the MP3 (best) or M4A/WAV, up to 50 MB. Visitors can play it on the site.' },
+      { key: 'allowDownload', label: 'Let visitors download the song', type: 'checkbox' },
+      { key: 'artworkUrl', label: 'Cover artwork', type: 'url', upload: 'image/jpeg,image/png,image/webp', hint: 'A square picture, at least 1000 × 1000.' },
       { key: 'spotifyUrl', label: 'Spotify link', type: 'url' },
       { key: 'appleMusicUrl', label: 'Apple Music link', type: 'url' },
       { key: 'youtubeUrl', label: 'YouTube link', type: 'url', hint: 'Videos must have captions before publishing.' },
     ],
     columns: [{ key: 'title', label: 'Title' }, { key: 'kind', label: 'Type' }, { key: 'releasedOn', label: 'Released', date: true }],
-    blank: { title: '', kind: 'Single', releasedOn: '', description: '', artworkUrl: '', spotifyUrl: '', appleMusicUrl: '', youtubeUrl: '', status: 'draft' },
+    blank: { title: '', kind: 'Single', releasedOn: '', description: '', audioUrl: '', allowDownload: true, artworkUrl: '', spotifyUrl: '', appleMusicUrl: '', youtubeUrl: '', status: 'draft' },
   },
 };
 
@@ -169,6 +171,7 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
               {err && <p className="field__error"><span>{err}</span></p>}
               {f.type === 'textarea' ? <textarea id={id} className="field__input" rows={f.key === 'body' ? 16 : 3} value={String(val ?? '')} onChange={(e) => set(f.key, e.target.value)} aria-invalid={!!err || undefined} />
                 : f.type === 'select' ? <select id={id} className="field__input field__select" value={String(val ?? '')} onChange={(e) => set(f.key, e.target.value)}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
+                : f.upload ? <UploadField id={id} accept={f.upload} value={String(val ?? '')} onChange={(u) => set(f.key, u)} invalid={!!err} />
                 : <input id={id} className="field__input" type={f.type === 'datetime' ? 'datetime-local' : f.type} value={f.type === 'datetime' && val ? String(val).slice(0, 16) : String(val ?? '')} onChange={(e) => set(f.key, e.target.value)} aria-invalid={!!err || undefined} />}
             </div>
           );
@@ -186,5 +189,34 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
         </div>
       </form>
     </>
+  );
+}
+
+/** A link field with an Upload button: the file goes to the media library and its link fills the field. */
+function UploadField({ id, accept, value, onChange, invalid }: { id: string; accept: string; value: string; onChange: (url: string) => void; invalid: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const isAudio = accept.startsWith('audio');
+  const isImage = accept.startsWith('image');
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setBusy(true); setMsg(`Uploading ${file.name}…`);
+    const r = await data.admin.uploadMedia(file);
+    setBusy(false);
+    if (r.ok) { onChange(r.data.url); setMsg(`Uploaded ${file.name}. Remember to press Save.`); } else setMsg(r.error);
+  }
+  return (
+    <div className="upload-field">
+      <div className="upload-field__row">
+        <input id={id} className="field__input" type="url" placeholder="https://…" value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid || undefined} />
+        <label className={`btn btn--quiet btn--small upload-field__btn${busy ? ' is-busy' : ''}`}>
+          {busy ? 'Uploading…' : 'Upload'}
+          <input type="file" accept={accept} className="visually-hidden" disabled={busy} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
+      </div>
+      {msg && <p className="small" role="status" style={{ marginTop: 6 }}>{msg}</p>}
+      {value && isAudio && <audio controls preload="none" src={value} style={{ width: '100%', marginTop: 8 }} />}
+      {value && isImage && <img src={value} alt="" style={{ marginTop: 8, maxWidth: 160, maxHeight: 160, borderRadius: 8, objectFit: 'cover' }} />}
+    </div>
   );
 }

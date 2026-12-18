@@ -85,6 +85,30 @@ Deno.serve(async (req) => {
   return res;
 });
 
+const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom|monitor|curl|wget|python|node-fetch/i;
+
+/** Counts a page view, a music play or a download. No cookies: the visitor value is a
+ *  one-way hash of connection, browser and today's date, so it cannot follow anyone. */
+async function track(req: Request, body: Record<string, unknown>): Promise<Response> {
+  const ua = req.headers.get('user-agent') ?? '';
+  if (BOTS.test(ua)) return new Response(null, { status: 204 });
+  const kind = String(body.kind ?? '');
+  if (!['view', 'play', 'download'].includes(kind)) return new Response(null, { status: 204 });
+  const path = String(body.path ?? '/').slice(0, 200);
+  if (!path.startsWith('/') || path.startsWith('/admin')) return new Response(null, { status: 204 });
+  const rid = String(body.releaseId ?? '');
+  const releaseId = /^[0-9a-f-]{36}$/.test(rid) ? rid : null;
+  if (kind !== 'view' && !releaseId) return new Response(null, { status: 204 });
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  const day = new Date().toISOString().slice(0, 10);
+  const salt = Deno.env.get('IP_SALT') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode([ip, ua, day, salt].join('|')));
+  const visitor = Array.from(new Uint8Array(buf)).slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const country = (req.headers.get('cf-ipcountry') || req.headers.get('x-country') || '').slice(0, 2).toUpperCase() || null;
+  await db.from('site_events').insert({ kind, path, release_id: releaseId, visitor, country: country === 'XX' ? null : country });
+  return new Response(null, { status: 204 });
+}
+
 async function handle(req: Request): Promise<Response> {
   if (Math.random() < 0.02) db.rpc('prune_submit_log').then(() => undefined, () => undefined);
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -100,6 +124,7 @@ async function handle(req: Request): Promise<Response> {
   const type = String(body.type ?? '');
   // Bots: honeypot filled or impossibly fast. Answer "ok" without storing anything.
   if (body.website) return json({ ok: true });
+  if (type === 'track') return track(req, body);
   if (type === 'confirm') {
     const token = String(body.token ?? '');
     if (!/^[0-9a-f-]{36}$/.test(token)) return bad('This confirmation link is not valid.');

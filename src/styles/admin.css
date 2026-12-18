@@ -67,3 +67,13 @@
 .adm-signin__box { width: min(520px, 100%); background: var(--white); padding: var(--s-6); border-radius: var(--radius-m); box-shadow: 0 0 0 1px var(--line); }
 .adm-demo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-4); }
 .adm-demo .btn { text-transform: capitalize; }
+.upload-field__row { display: flex; gap: 8px; align-items: center; }
+.upload-field__row .field__input { flex: 1; }
+.upload-field__btn { flex: none; cursor: pointer; }
+.upload-field__btn.is-busy { opacity: 0.6; }
+.stat-bars { display: flex; align-items: flex-end; gap: 3px; height: 180px; padding-top: 8px; border-bottom: 2px solid var(--navy); }
+.stat-bars__col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.stat-bars__bar { display: block; width: 100%; background: var(--navy); border-radius: 4px 4px 0 0; min-height: 4px; }
+.stat-bars__col:hover .stat-bars__bar { background: var(--red); }
+.stat-grid { display: grid; gap: var(--s-4); }
+@media (min-width: 900px) { .stat-grid { grid-template-columns: 1fr 1fr; } }

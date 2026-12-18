@@ -12,10 +12,12 @@ import { RecordsSection } from './Records';
 import { SettingsSection } from './Settings';
 import { AdminsSection } from './Admins';
 import { MediaSection } from './Media';
+import { StatsSection } from './Stats';
 import '../../styles/admin.css';
 
 type Item = { to: string; label: string; need: CollectionName | 'settings' };
 const nav: Item[] = [
+  { to: 'statistics', label: 'Statistics', need: 'articles' },
   { to: 'stories', label: 'Stories', need: 'storySubmissions' },
   { to: 'enquiries', label: 'Applications and enquiries', need: 'enquiries' },
   { to: 'articles', label: 'News articles', need: 'articles' },
@@ -158,6 +160,7 @@ export default function Admin() {
           <Route path="pledges" element={guard(user, 'pledges', <RecordsSection user={user} name="pledges" />)} />
           <Route path="subscribers" element={guard(user, 'subscribers', <RecordsSection user={user} name="subscribers" />)} />
           <Route path="donations" element={guard(user, 'donations', <RecordsSection user={user} name="donations" />)} />
+          <Route path="statistics" element={guard(user, 'articles', <StatsSection />)} />
           <Route path="media" element={guard(user, 'articles', <MediaSection user={user} />)} />
           <Route path="site" element={guard(user, 'settings', <SettingsSection user={user} />)} />
           <Route path="admins" element={guard(user, 'admins', <AdminsSection user={user} />)} />

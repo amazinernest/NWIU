@@ -6,7 +6,7 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DataService } from './service';
-import type { AdminUser, CollectionName, MediaFile, Result, SiteSettings } from './types';
+import type { AdminUser, CollectionName, MediaFile, Result, SiteSettings, SiteStats } from './types';
 
 // Invite and password-reset links arrive as /admin#access_token=...&type=invite|recovery.
 // Read the type before the Supabase client consumes and clears the hash.
@@ -100,6 +100,11 @@ export function createSupabaseService(url: string, anonKey: string): DataService
       const { data } = await sb.from('resources').select('*').eq('status', 'published').order('created_at');
       return camel(data);
     },
+    track(kind, path, releaseId) {
+      try {
+        fetch(`${url}/functions/v1/submit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'track', kind, path, releaseId }) }).catch(() => undefined);
+      } catch { /* counting must never break the page */ }
+    },
     async releases() {
       const { data } = await sb.from('music_releases').select('*').eq('status', 'published').order('released_on', { ascending: false });
       return camel(data);
@@ -181,6 +186,10 @@ export function createSupabaseService(url: string, anonKey: string): DataService
         const { error } = await sb.rpc('publish_story_submission', { submission_id: submissionId, story: mapKeys(payload, toSnake) });
         return error ? fail(error) : { ok: true, data: undefined };
       },
+      async stats(days) {
+        const { data, error } = await sb.rpc('site_stats', { days });
+        return error ? null : (data as SiteStats);
+      },
       async submissionPhotoUrl(path) {
         const { data } = await sb.storage.from('story-photos').createSignedUrl(path, 600);
         return data?.signedUrl ?? null;
@@ -198,7 +207,7 @@ export function createSupabaseService(url: string, anonKey: string): DataService
         const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '') || 'file';
         const name = `${Date.now().toString(36)}-${safe}`;
         const { error } = await media().upload(name, file, { contentType: file.type, cacheControl: '31536000' });
-        if (error) return { ok: false, error: /mime|type/i.test(error.message) ? 'That kind of file is not allowed. Use JPG, PNG, WebP, SVG, PDF or MP3.' : /size|large/i.test(error.message) ? 'That file is too large (25 MB maximum).' : error.message };
+        if (error) return { ok: false, error: /mime|type/i.test(error.message) ? 'That kind of file is not allowed. Use JPG, PNG, WebP, SVG, PDF, or audio (MP3, M4A, WAV).' : /size|large/i.test(error.message) ? 'That file is too large (50 MB maximum).' : error.message };
         return { ok: true, data: { name, url: media().getPublicUrl(name).data.publicUrl, size: file.size, type: file.type, createdAt: new Date().toISOString() } };
       },
       async removeMedia(name) {

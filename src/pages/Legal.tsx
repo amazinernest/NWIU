@@ -50,6 +50,8 @@ export function Privacy() {
       <p>You can ask to see, correct or delete your information, withdraw consent, or object to how we use it. Write to {email} or use the <Link to="/contact?topic=removal">removal request form</Link>. You can also complain to the data-protection regulator where you live.</p>
       <h2>Cookies</h2>
       <p>The site uses only what it needs to work, such as remembering your cookie choice. Change your choice at any time from Cookie Preferences in the footer.</p>
+      <h2>Counting visits</h2>
+      <p>We count page views, music plays and downloads so we know what people find useful. This uses no cookies and stores nothing on your device. Each visit is recorded with the page, the approximate country and a scrambled code made from your connection and browser that changes every day, so it cannot identify you or follow you between days or sites.</p>
       <h2>Children</h2>
       <p>Story submission is open to adults only. See our <Link to="/safeguarding">safeguarding approach</Link>.</p>
     </LegalPage>

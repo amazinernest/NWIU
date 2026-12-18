@@ -94,6 +94,9 @@ export interface MusicRelease {
   spotifyUrl?: string;
   appleMusicUrl?: string;
   youtubeUrl?: string;
+  /** Uploaded audio file in the media library. */
+  audioUrl?: string;
+  allowDownload?: boolean;
   status: PublishStatus;
   createdAt: string;
 }
@@ -199,4 +202,16 @@ export interface MediaFile {
   size: number;
   type: string;
   createdAt: string;
+}
+
+export type TrackKind = 'view' | 'play' | 'download';
+
+export interface SiteStats {
+  since: string;
+  views: number; visitors: number; viewsAllTime: number; viewsToday: number; visitorsToday: number;
+  plays: number; downloads: number;
+  daily: { day: string; views: number; visitors: number }[];
+  pages: { path: string; views: number }[];
+  countries: { country: string; visitors: number }[];
+  music: { id: string; title: string; plays: number; downloads: number; playsAllTime: number; downloadsAllTime: number }[];
 }

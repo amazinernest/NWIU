@@ -1,37 +1,68 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Seo } from '../components/Seo';
 import { Loading, PageHeader } from '../components/Bits';
-import { data } from '../lib/data';
+import { data, type MusicRelease } from '../lib/data';
 import { Newsletter } from '../components/Newsletter';
 import { formatDate, useAsync } from '../lib/hooks';
 
+/** Supabase storage serves a file as a download when ?download= is added. */
+function downloadUrl(r: MusicRelease) {
+  if (!r.audioUrl) return '';
+  const ext = (r.audioUrl.split('?')[0].match(/\.(mp3|m4a|aac|wav|ogg)$/i)?.[1] ?? 'mp3').toLowerCase();
+  const name = `${r.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-') || 'song'}.${ext}`;
+  return `${r.audioUrl}${r.audioUrl.includes('?') ? '&' : '?'}download=${encodeURIComponent(name)}`;
+}
+
+export function Release({ r }: { r: MusicRelease }) {
+  const counted = useRef(false);
+  return (
+    <li className="release">
+      <div className="release__art">
+        {r.artworkUrl ? <img src={r.artworkUrl} alt={`Artwork for ${r.title}`} width={480} height={480} loading="lazy" /> : <span className="release__art-blank" aria-hidden="true">♪</span>}
+      </div>
+      <div className="release__body">
+        <p className="release__kind">{r.kind}{r.releasedOn ? ` · ${formatDate(r.releasedOn)}` : ''}</p>
+        <h2 className="release__title">{r.title}</h2>
+        {r.description && <p className="release__desc">{r.description}</p>}
+        {r.audioUrl && (
+          <audio
+            className="release__player"
+            controls
+            preload="metadata"
+            src={r.audioUrl}
+            onPlay={() => { if (!counted.current) { counted.current = true; data.track('play', '/music', r.id); } }}
+          >
+            Your browser cannot play this audio. <a href={r.audioUrl}>Open the file</a>.
+          </audio>
+        )}
+        <div className="release__actions">
+          {r.audioUrl && r.allowDownload !== false && (
+            <a className="btn btn--primary btn--small" href={downloadUrl(r)} download onClick={() => data.track('download', '/music', r.id)}>
+              Download
+            </a>
+          )}
+          {r.spotifyUrl && <a className="btn btn--quiet btn--small" href={r.spotifyUrl} target="_blank" rel="noopener noreferrer">Spotify<span className="visually-hidden"> (opens in a new tab)</span></a>}
+          {r.appleMusicUrl && <a className="btn btn--quiet btn--small" href={r.appleMusicUrl} target="_blank" rel="noopener noreferrer">Apple Music<span className="visually-hidden"> (opens in a new tab)</span></a>}
+          {r.youtubeUrl && <a className="btn btn--quiet btn--small" href={r.youtubeUrl} target="_blank" rel="noopener noreferrer">YouTube<span className="visually-hidden"> (opens in a new tab)</span></a>}
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export function Music() {
-  const { data: s } = useAsync(() => data.settings());
   const { data: releases, loading } = useAsync(() => data.releases());
-  const live = s?.musicPublished && releases && releases.length > 0;
+  const live = !!releases && releases.length > 0;
   return (
     <>
       <Seo title="Music and Media" description="The Sound of the Movement: music, videos and creative work from the No Woman Is Ugly Movement." />
-      <PageHeader title="The Sound of the Movement" standfirst="Music gives the message another voice." tone="dark" />
+      <PageHeader title="The Sound of the Movement" standfirst="Music gives the message another voice. Listen here, download, and share it." tone="dark" />
       <section className="section">
         <div className="wrap">
           {loading ? <Loading label="Loading music" /> : live ? (
-            <ul className="cards-rows" role="list">
-              {releases!.map((r) => (
-                <li key={r.id} className="row-item">
-                  <div>
-                    {r.artworkUrl && <img src={r.artworkUrl} alt={`Artwork for ${r.title}`} width={480} height={480} loading="lazy" style={{ width: '100%', maxWidth: 320, aspectRatio: '1', objectFit: 'cover', marginBottom: 16 }} />}
-                    <h3>{r.title}</h3>
-                    <p className="small muted">{r.kind}{r.releasedOn ? `, ${formatDate(r.releasedOn)}` : ''}</p>
-                  </div>
-                  <p>{r.description}</p>
-                  <ul className="share__list" role="list" aria-label={`Listen to ${r.title}`}>
-                    {r.spotifyUrl && <li><a className="share__btn" href={r.spotifyUrl} target="_blank" rel="noopener noreferrer">Spotify<span className="visually-hidden"> (opens in a new tab)</span></a></li>}
-                    {r.appleMusicUrl && <li><a className="share__btn" href={r.appleMusicUrl} target="_blank" rel="noopener noreferrer">Apple Music<span className="visually-hidden"> (opens in a new tab)</span></a></li>}
-                    {r.youtubeUrl && <li><a className="share__btn" href={r.youtubeUrl} target="_blank" rel="noopener noreferrer">YouTube<span className="visually-hidden"> (opens in a new tab)</span></a></li>}
-                  </ul>
-                </li>
-              ))}
+            <ul className="releases" role="list">
+              {releases!.map((r) => <Release key={r.id} r={r} />)}
             </ul>
           ) : (
             <div className="empty">

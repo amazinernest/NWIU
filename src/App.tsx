@@ -3,6 +3,7 @@ import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Loading } from './components/Bits';
+import { data } from './lib/data';
 import Home from './pages/Home';
 import { About, VisionMission, Convener } from './pages/Movement';
 import { Campaigns, Pledge } from './pages/Campaigns';
@@ -25,6 +26,7 @@ const Admin = lazy(() => import('./pages/admin/Admin'));
 function Layout() {
   const { pathname } = useLocation();
   const first = useRef(true);
+  useEffect(() => { data.track('view', pathname); }, [pathname]);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     window.scrollTo(0, 0);

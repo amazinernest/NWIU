@@ -45,6 +45,7 @@ export const localService: DataService = {
   },
   async event(slug) { await wait(100); return db.events.find((e) => e.slug === slug && e.status === 'published') ?? null; },
   async resources() { await wait(120); return db.resources.filter((r) => r.status === 'published'); },
+  track() { /* the preview does not count visits */ },
   async releases() { await wait(120); return db.releases.filter((r) => r.status === 'published'); },
   async settings() { return db.settings; },
   async pledgeCount() { return db.pledges.length; },
@@ -133,6 +134,7 @@ export const localService: DataService = {
       sub.status = 'approved'; persist(); return ok(undefined);
     },
     async submissionPhotoUrl() { return null; },
+    async stats() { return null; },
     async listMedia() { return []; },
     async uploadMedia() { return { ok: false, error: 'The preview cannot store files. Uploads work on the live site.' }; },
     async removeMedia() { return ok(undefined); },
