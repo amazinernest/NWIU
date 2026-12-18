@@ -6,3 +6,4 @@ dist-preview
 dist-single
 .DS_Store
 __MACOSX
+*.tsbuildinfo
