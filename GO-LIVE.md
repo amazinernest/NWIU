@@ -7,7 +7,7 @@ The backend is already set up. The Supabase project **NWIU** (`kgfwkkslvywmovclm
 - the `submit` function (all public forms) and the `admin-invite` function (adding administrators from the dashboard), both deployed
 - the site's public connection details in `.env.production`, so the build connects to Supabase with no extra setup
 
-You only need to do the steps below, once.
+**Status (18 December 2026): done.** Live at https://nwiu.vercel.app. Sign-ups are off, the Site URL and redirect URL point at nwiu.vercel.app, and e65web@gmail.com is the owner (invited by email). The function secrets below are now optional. The steps are kept for reference, for example when the domain is connected.
 
 ## 1. Push the code and deploy (about 5 minutes)
 
