@@ -6,12 +6,13 @@ import { data, type MusicRelease } from '../lib/data';
 import { Newsletter } from '../components/Newsletter';
 import { formatDate, useAsync } from '../lib/hooks';
 
-/** Supabase storage serves a file as a download when ?download= is added. */
-function downloadUrl(r: MusicRelease) {
-  if (!r.audioUrl) return '';
-  const ext = (r.audioUrl.split('?')[0].match(/\.(mp3|m4a|aac|wav|ogg)$/i)?.[1] ?? 'mp3').toLowerCase();
-  const name = `${r.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-') || 'song'}.${ext}`;
-  return `${r.audioUrl}${r.audioUrl.includes('?') ? '&' : '?'}download=${encodeURIComponent(name)}`;
+/** A friendly file name, and a link that downloads rather than plays. */
+function downloadLink(r: MusicRelease) {
+  const ext = (r.audioUrl!.split('?')[0].match(/\.(mp3|m4a|aac|wav|ogg)$/i)?.[1] ?? 'mp3').toLowerCase();
+  const name = `${r.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, ' ') || 'song'} - No Woman Is Ugly Movement.${ext}`;
+  // Supabase storage needs ?download= to send the file as a download; files on this site use the download attribute.
+  const href = r.audioUrl!.includes('.supabase.co/') ? `${r.audioUrl}${r.audioUrl!.includes('?') ? '&' : '?'}download=${encodeURIComponent(name)}` : r.audioUrl!;
+  return { href, name };
 }
 
 export function Release({ r, counts }: { r: MusicRelease; counts?: { plays: number; downloads: number } }) {
@@ -44,7 +45,7 @@ export function Release({ r, counts }: { r: MusicRelease; counts?: { plays: numb
         )}
         <div className="release__actions">
           {r.audioUrl && r.allowDownload !== false && (
-            <a className="btn btn--primary btn--small" href={downloadUrl(r)} download onClick={() => data.track('download', '/music', r.id)}>
+            <a className="btn btn--primary btn--small" href={downloadLink(r).href} download={downloadLink(r).name} onClick={() => data.track('download', '/music', r.id)}>
               Download
             </a>
           )}
