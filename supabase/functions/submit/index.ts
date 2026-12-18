@@ -105,7 +105,9 @@ async function track(req: Request, body: Record<string, unknown>): Promise<Respo
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode([ip, ua, day, salt].join('|')));
   const visitor = Array.from(new Uint8Array(buf)).slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
   const country = (req.headers.get('cf-ipcountry') || req.headers.get('x-country') || '').slice(0, 2).toUpperCase() || null;
-  await db.from('site_events').insert({ kind, path, release_id: releaseId, visitor, country: country === 'XX' ? null : country });
+  const tz = String(body.tz ?? '');
+  const area = /^[A-Za-z_]+\/[A-Za-z_\/-]{2,50}$/.test(tz) ? tz : null;
+  await db.from('site_events').insert({ kind, path, release_id: releaseId, visitor, country: country === 'XX' ? null : country, area });
   return new Response(null, { status: 204 });
 }
 

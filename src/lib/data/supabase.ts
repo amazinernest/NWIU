@@ -102,7 +102,7 @@ export function createSupabaseService(url: string, anonKey: string): DataService
     },
     track(kind, path, releaseId) {
       try {
-        fetch(`${url}/functions/v1/submit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'track', kind, path, releaseId }) }).catch(() => undefined);
+        fetch(`${url}/functions/v1/submit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'track', kind, path, releaseId, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => undefined);
       } catch { /* counting must never break the page */ }
     },
     async releases() {

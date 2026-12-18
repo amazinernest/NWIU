@@ -6,7 +6,10 @@ const ranges = [{ d: 7, label: 'Last 7 days' }, { d: 30, label: 'Last 30 days' }
 const n = (x: number) => x.toLocaleString('en-GB');
 const pageName = (p: string) => (p === '/' ? 'Home' : p.replace(/^\//, '').replace(/[-/]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
 const flag = (cc: string) => (cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 127397 + c.charCodeAt(0))) : '');
-const countryName = (cc: string) => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) ?? cc; } catch { return cc; } };
+const countryName = (cc: string) => {
+  if (cc.includes('/')) { const parts = cc.split('/'); return `${parts[parts.length - 1].replace(/_/g, ' ')} (${parts[0]})`; }
+  try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) ?? cc; } catch { return cc; }
+};
 
 function Bars({ daily }: { daily: SiteStats['daily'] }) {
   if (!daily.length) return <p className="small muted">No visits in this period yet.</p>;
@@ -78,6 +81,7 @@ export function StatsSection() {
             </section>
             <section className="adm-panel">
               <h2 className="adm-h2">Where visitors are</h2>
+              <p className="small muted">By the time zone of their device, so it is approximate.</p>
               {s.countries.length ? (
                 <table className="adm-table"><thead><tr><th>Country</th><th className="tnum">Visitors</th></tr></thead>
                   <tbody>{s.countries.map((c) => <tr key={c.country}><td>{flag(c.country)} {countryName(c.country)}</td><td className="tnum">{n(c.visitors)}</td></tr>)}</tbody>
