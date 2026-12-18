@@ -5,7 +5,7 @@ import { AdminHeader } from './shared';
 export function SettingsSection({ user }: { user: AdminUser }) {
   const [s, setS] = useState<SiteSettings | null>(null);
   const [msg, setMsg] = useState('');
-  const write = can(user.role, 'settings', 'write');
+  const write = can(user, 'settings', 'write');
   useEffect(() => { data.settings().then(setS); }, []);
   if (!s) return null;
   const set = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) => setS({ ...s, [k]: v });
@@ -26,9 +26,9 @@ export function SettingsSection({ user }: { user: AdminUser }) {
         {blockConvener && <p className="field__error"><span>Add the approved message and biography before publishing.</span></p>}
       </fieldset>
       <fieldset className="adm-panel" disabled={!write}>
-        <legend className="adm-h2">The Sound of the Movement</legend>
-        <p className="small muted">Shows the music section on the homepage. It appears only if there is at least one published release.</p>
-        <label className="check"><input type="checkbox" className="check__box" checked={s.musicPublished} onChange={(e) => set('musicPublished', e.target.checked)} /><span className="check__label">Show the music section</span></label>
+        <legend className="adm-h2">Figures on the website</legend>
+        <p className="small muted">Shows “The movement in numbers” on the homepage (visitors, places reached, pledges, stories, music plays) and play counts on each song. Figures that are still zero are not shown.</p>
+        <label className="check"><input type="checkbox" className="check__box" checked={s.showPublicStats !== false} onChange={(e) => set('showPublicStats', e.target.checked)} /><span className="check__label">Show figures on the website</span></label>
       </fieldset>
       <fieldset className="adm-panel" disabled={user.role !== 'owner'}>
         <legend className="adm-h2">Online donations</legend>

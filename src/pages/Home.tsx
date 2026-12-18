@@ -140,6 +140,34 @@ function MissionBand() {
   );
 }
 
+function Numbers() {
+  const { data: st } = useAsync(() => data.publicStats());
+  if (!st) return null;
+  const items = [
+    { n: st.visitors, label: 'Visitors to this site' },
+    { n: st.places, label: 'Countries and regions reached' },
+    { n: st.pledges, label: 'People who took the pledge' },
+    { n: st.stories, label: 'Stories shared' },
+    { n: st.plays, label: 'Music plays' },
+  ].filter((i) => i.n > 0);
+  if (!items.length) return null;
+  return (
+    <section className="numbers" aria-labelledby="numbers-title">
+      <div className="wrap">
+        <h2 id="numbers-title" className="numbers__title">The movement in numbers</h2>
+        <ul className="numbers__list" role="list">
+          {items.map((i) => (
+            <li key={i.label} className="numbers__item">
+              <span className="numbers__n tnum">{i.n.toLocaleString('en-GB')}</span>
+              <span className="numbers__label">{i.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function FitnessTeaser() {
   return (
     <section className="fit-teaser section" aria-labelledby="fit-title">
@@ -322,6 +350,7 @@ function Involved() {
 
 function MusicSection() {
   const { data: releases } = useAsync(() => data.releases());
+  const { data: counts } = useAsync(() => data.publicStats());
   if (!releases?.length) return null; // appears once a release is published
   return (
     <section className="music-home section band-surface" aria-labelledby="music-title">
@@ -330,7 +359,7 @@ function MusicSection() {
           <h2 id="music-title" className="major">The Sound of the Movement</h2>
           <Link to="/music" className="text-link">All music <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
-        <ul className="releases" role="list" style={{ marginTop: 24 }}><Release r={releases[0]} /></ul>
+        <ul className="releases" role="list" style={{ marginTop: 24 }}><Release r={releases[0]} counts={counts?.music[releases[0].id]} /></ul>
       </div>
     </section>
   );
@@ -403,6 +432,7 @@ export default function Home() {
       <Hero />
       <MoreThan />
       <MissionBand />
+      <Numbers />
       <Faces />
       <Compare />
       <FitnessTeaser />

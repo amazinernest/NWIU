@@ -198,3 +198,12 @@
 .release__player { width: 100%; margin-top: var(--s-4); }
 .release__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
 .music-home__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-3); }
+
+/* ---------- The movement in numbers ---------- */
+.numbers { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem); margin-bottom: var(--section); }
+.numbers__title { text-align: center; font-family: var(--font-script); color: var(--red); font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); text-transform: none; }
+.numbers__list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-4); margin-top: var(--s-5); }
+.numbers__item { flex: 1 1 180px; max-width: 240px; display: grid; justify-items: center; text-align: center; gap: 6px; padding: var(--s-5) var(--s-3); background: var(--white); border: 2.5px solid var(--navy); border-radius: var(--radius-card); box-shadow: 0 5px 0 var(--yellow); }
+.numbers__n { font-family: var(--font-display); color: var(--navy); font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem); line-height: 1; }
+.numbers__label { font-weight: 600; color: var(--slate); font-size: var(--fs-small); }
+.release__counts { display: flex; gap: var(--s-4); margin-top: var(--s-2); font-weight: 700; color: var(--navy); font-size: var(--fs-small); }

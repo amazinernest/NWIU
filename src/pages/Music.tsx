@@ -14,7 +14,7 @@ function downloadUrl(r: MusicRelease) {
   return `${r.audioUrl}${r.audioUrl.includes('?') ? '&' : '?'}download=${encodeURIComponent(name)}`;
 }
 
-export function Release({ r }: { r: MusicRelease }) {
+export function Release({ r, counts }: { r: MusicRelease; counts?: { plays: number; downloads: number } }) {
   const counted = useRef(false);
   return (
     <li className="release">
@@ -23,6 +23,12 @@ export function Release({ r }: { r: MusicRelease }) {
       </div>
       <div className="release__body">
         <p className="release__kind">{r.kind}{r.releasedOn ? ` · ${formatDate(r.releasedOn)}` : ''}</p>
+        {counts && (counts.plays > 0 || counts.downloads > 0) && (
+          <p className="release__counts">
+            {counts.plays > 0 && <span>▶ {counts.plays.toLocaleString('en-GB')} {counts.plays === 1 ? 'play' : 'plays'}</span>}
+            {counts.downloads > 0 && <span>⬇ {counts.downloads.toLocaleString('en-GB')} {counts.downloads === 1 ? 'download' : 'downloads'}</span>}
+          </p>
+        )}
         <h2 className="release__title">{r.title}</h2>
         {r.description && <p className="release__desc">{r.description}</p>}
         {r.audioUrl && (
@@ -53,6 +59,7 @@ export function Release({ r }: { r: MusicRelease }) {
 
 export function Music() {
   const { data: releases, loading } = useAsync(() => data.releases());
+  const { data: counts } = useAsync(() => data.publicStats());
   const live = !!releases && releases.length > 0;
   return (
     <>
@@ -62,7 +69,7 @@ export function Music() {
         <div className="wrap">
           {loading ? <Loading label="Loading music" /> : live ? (
             <ul className="releases" role="list">
-              {releases!.map((r) => <Release key={r.id} r={r} />)}
+              {releases!.map((r) => <Release key={r.id} r={r} counts={counts?.music[r.id]} />)}
             </ul>
           ) : (
             <div className="empty">

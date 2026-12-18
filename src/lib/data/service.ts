@@ -1,6 +1,6 @@
 import type {
   AdminUser, Article, MediaFile, CollectionName, Collections, EnquiryKind, EventItem, MusicRelease, Resource,
-  Result, Role, SiteSettings, SpamGuard, Story, StoryInput, SiteStats, TrackKind } from './types';
+  Result, Role, SiteSettings, SpamGuard, Story, StoryInput, SiteStats, TrackKind, TeamMember, AuditEntry, PublicStats } from './types';
 
 export interface PublicApi {
   publishedStories(): Promise<Story[]>;
@@ -11,6 +11,8 @@ export interface PublicApi {
   event(slug: string): Promise<EventItem | null>;
   resources(): Promise<Resource[]>;
   releases(): Promise<MusicRelease[]>;
+  /** Figures shown on the website (null when the owner has turned them off). */
+  publicStats(): Promise<PublicStats | null>;
   /** Counts a page view, music play or download. Never throws, never waits. */
   track(kind: TrackKind, path: string, releaseId?: string): void;
   settings(): Promise<SiteSettings>;
@@ -49,6 +51,10 @@ export interface AdminApi {
   removeMedia(name: string): Promise<Result>;
 
   /** Owner only: invite a new administrator by email, or remove one. */
+  /** Super admin: the team with invitation status, the audit trail, and undo. */
+  team(): Promise<TeamMember[]>;
+  activity(opts?: { actorId?: string; area?: string; limit?: number }): Promise<AuditEntry[]>;
+  restore(entryId: number): Promise<Result>;
   /** Visitor and music figures for the dashboard. */
   stats(days: number): Promise<SiteStats | null>;
 
@@ -63,21 +69,49 @@ export interface AdminApi {
 
 export type DataService = PublicApi & { admin: AdminApi };
 
-/** Who may read and change each collection. Mirrored by row-level security in supabase/migrations. */
-export const access: Record<CollectionName | 'settings', { read: Role[]; write: Role[] }> = {
-  stories: { read: ['owner', 'editor', 'moderator', 'viewer'], write: ['owner', 'moderator'] },
-  storySubmissions: { read: ['owner', 'moderator'], write: ['owner', 'moderator'] },
-  articles: { read: ['owner', 'editor', 'moderator', 'viewer'], write: ['owner', 'editor'] },
-  events: { read: ['owner', 'editor', 'moderator', 'viewer'], write: ['owner', 'editor'] },
-  resources: { read: ['owner', 'editor', 'moderator', 'viewer'], write: ['owner', 'editor'] },
-  releases: { read: ['owner', 'editor', 'moderator', 'viewer'], write: ['owner', 'editor'] },
-  settings: { read: ['owner', 'editor', 'moderator', 'viewer'], write: ['owner', 'editor'] },
-  enquiries: { read: ['owner', 'editor'], write: ['owner', 'editor'] },
-  pledges: { read: ['owner', 'moderator'], write: ['owner'] },
-  subscribers: { read: ['owner'], write: ['owner'] },
-  donations: { read: ['owner'], write: ['owner'] },
-  admins: { read: ['owner'], write: ['owner'] },
-};
+export type Area = CollectionName | 'settings' | 'media' | 'statistics';
+export type Level = 'none' | 'view' | 'edit';
 
-export const can = (role: Role | undefined, name: CollectionName | 'settings', op: 'read' | 'write') =>
-  !!role && access[name][op].includes(role);
+/** The areas the super admin can grant, in the order the dashboard lists them. */
+export const areas: { key: Area; label: string }[] = [
+  { key: 'statistics', label: 'Statistics' },
+  { key: 'storySubmissions', label: 'Story submissions (private)' },
+  { key: 'stories', label: 'Published stories' },
+  { key: 'enquiries', label: 'Applications and enquiries' },
+  { key: 'articles', label: 'News articles' },
+  { key: 'events', label: 'Events' },
+  { key: 'resources', label: 'Education resources' },
+  { key: 'releases', label: 'Music releases' },
+  { key: 'media', label: 'Media library' },
+  { key: 'pledges', label: 'Pledges' },
+  { key: 'subscribers', label: 'Newsletter subscribers' },
+  { key: 'donations', label: 'Donations' },
+  { key: 'settings', label: 'Site content' },
+];
+
+/** Role defaults. Mirrors default_perm() in supabase/migrations/008, which the database enforces. */
+export function defaultLevel(role: Role, area: Area): Level {
+  if (role === 'owner') return 'edit';
+  switch (area) {
+    case 'articles': case 'events': case 'resources': case 'releases': case 'settings': case 'media':
+      return role === 'editor' ? 'edit' : role === 'moderator' ? (area === 'media' ? 'edit' : 'view') : 'view';
+    case 'stories': return role === 'moderator' ? 'edit' : 'view';
+    case 'storySubmissions': return role === 'moderator' ? 'edit' : 'none';
+    case 'enquiries': return role === 'editor' ? 'edit' : 'none';
+    case 'pledges': return role === 'moderator' ? 'view' : 'none';
+    case 'statistics': return 'view';
+    default: return 'none';
+  }
+}
+
+export function levelFor(user: Pick<AdminUser, 'role' | 'permissions' | 'isSuper'> | undefined, area: Area): Level {
+  if (!user) return 'none';
+  if (area === 'admins') return user.isSuper ? 'edit' : 'none';
+  if (user.role === 'owner') return 'edit';
+  return (user.permissions?.[area] as Level | undefined) ?? defaultLevel(user.role, area);
+}
+
+export const can = (user: AdminUser | undefined, area: Area, op: 'read' | 'write') => {
+  const l = levelFor(user, area);
+  return op === 'read' ? l !== 'none' : l === 'edit';
+};

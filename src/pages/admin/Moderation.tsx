@@ -10,7 +10,7 @@ export function Moderation({ user }: { user: AdminUser }) {
   const [open, setOpen] = useState<StorySubmission | null>(null);
   const [tab, setTab] = useState<'pending' | 'reviewed' | 'published'>('pending');
   const [msg, setMsg] = useState('');
-  const write = can(user.role, 'storySubmissions', 'write');
+  const write = can(user, 'storySubmissions', 'write');
   const load = async () => { setSubs(await data.admin.list('storySubmissions')); setStories(await data.admin.list('stories')); };
   useEffect(() => { load(); }, []);
 

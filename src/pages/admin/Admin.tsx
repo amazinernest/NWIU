@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { data, can, isDemo, type AdminUser, type Role, type CollectionName } from '../../lib/data';
+import { data, can, isDemo, type AdminUser, type Role, type Area } from '../../lib/data';
 import { resetDemoData } from '../../lib/data/local';
 import { Seo } from '../../components/Seo';
 import { TextField, SubmitButton } from '../../components/Form';
@@ -13,23 +13,25 @@ import { SettingsSection } from './Settings';
 import { AdminsSection } from './Admins';
 import { MediaSection } from './Media';
 import { StatsSection } from './Stats';
+import { ActivitySection } from './Activity';
 import '../../styles/admin.css';
 
-type Item = { to: string; label: string; need: CollectionName | 'settings' };
+type Item = { to: string; label: string; need: Area };
 const nav: Item[] = [
-  { to: 'statistics', label: 'Statistics', need: 'articles' },
+  { to: 'statistics', label: 'Statistics', need: 'statistics' },
   { to: 'stories', label: 'Stories', need: 'storySubmissions' },
   { to: 'enquiries', label: 'Applications and enquiries', need: 'enquiries' },
   { to: 'articles', label: 'News articles', need: 'articles' },
   { to: 'events', label: 'Events', need: 'events' },
   { to: 'resources', label: 'Education resources', need: 'resources' },
   { to: 'music', label: 'Music releases', need: 'releases' },
-  { to: 'media', label: 'Media library', need: 'articles' },
+  { to: 'media', label: 'Media library', need: 'media' },
   { to: 'pledges', label: 'Pledges', need: 'pledges' },
   { to: 'subscribers', label: 'Newsletter subscribers', need: 'subscribers' },
   { to: 'donations', label: 'Donations', need: 'donations' },
   { to: 'site', label: 'Site content', need: 'settings' },
-  { to: 'admins', label: 'Administrators', need: 'admins' },
+  { to: 'admins', label: 'Team', need: 'admins' },
+  { to: 'activity', label: 'Activity', need: 'admins' },
 ];
 
 function SignIn({ onIn }: { onIn: (u: AdminUser) => void }) {
@@ -128,7 +130,7 @@ export default function Admin() {
   if (user === undefined) return <p className="loading wrap" role="status">Checking your session…</p>;
   if (step) return <><Seo title="Choose a password" noindex /><SetPassword step={step} onDone={() => { setStep(null); data.admin.currentUser().then(setUser); }} /></>;
   if (!user) return <><Seo title="Administrator sign-in" noindex /><SignIn onIn={setUser} /></>;
-  const items = nav.filter((n) => can(user.role, n.need, 'read'));
+  const items = nav.filter((n) => can(user, n.need, 'read'));
   return (
     <div className="adm">
       <Seo title="Dashboard" noindex />
@@ -160,8 +162,9 @@ export default function Admin() {
           <Route path="pledges" element={guard(user, 'pledges', <RecordsSection user={user} name="pledges" />)} />
           <Route path="subscribers" element={guard(user, 'subscribers', <RecordsSection user={user} name="subscribers" />)} />
           <Route path="donations" element={guard(user, 'donations', <RecordsSection user={user} name="donations" />)} />
-          <Route path="statistics" element={guard(user, 'articles', <StatsSection />)} />
-          <Route path="media" element={guard(user, 'articles', <MediaSection user={user} />)} />
+          <Route path="statistics" element={guard(user, 'statistics', <StatsSection />)} />
+          <Route path="activity" element={guard(user, 'admins', <ActivitySection />)} />
+          <Route path="media" element={guard(user, 'media', <MediaSection user={user} />)} />
           <Route path="site" element={guard(user, 'settings', <SettingsSection user={user} />)} />
           <Route path="admins" element={guard(user, 'admins', <AdminsSection user={user} />)} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -171,8 +174,8 @@ export default function Admin() {
   );
 }
 
-function guard(user: AdminUser, need: CollectionName | 'settings', el: JSX.Element) {
-  return can(user.role, need, 'read') ? el : (
-    <div className="notice"><strong>Not available for your role</strong>Your role ({user.role}) cannot open this section. Ask the site owner if you need access.</div>
+function guard(user: AdminUser, need: Area, el: JSX.Element) {
+  return can(user, need, 'read') ? el : (
+    <div className="notice"><strong>Not available for your role</strong>You do not have access to this section. Ask the super admin if you need it.</div>
   );
 }

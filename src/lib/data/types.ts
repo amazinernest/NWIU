@@ -108,6 +108,7 @@ export interface SiteSettings {
   convenerPhotoUrl?: string;
   musicPublished: boolean;
   donationsLive: boolean;
+  showPublicStats?: boolean;
 }
 
 export type EnquiryKind = 'volunteer' | 'ambassador' | 'partner' | 'school' | 'contact' | 'removal' | 'fitness';
@@ -155,6 +156,36 @@ export interface AdminUser {
   email: string;
   name: string;
   role: Role;
+  /** Per-area overrides set by the super admin: { articles: 'view', ... }. */
+  permissions?: Record<string, 'none' | 'view' | 'edit'> | null;
+  isSuper?: boolean;
+}
+
+export interface TeamMember extends AdminUser {
+  addedAt: string;
+  invitedAt?: string | null;
+  acceptedAt?: string | null;
+  lastSignInAt?: string | null;
+}
+
+export interface AuditEntry {
+  id: number;
+  at: string;
+  actorId?: string | null;
+  actorName?: string | null;
+  actorEmail?: string | null;
+  action: 'created' | 'edited' | 'deleted' | 'accepted' | 'signed_in' | 'invited' | 'removed' | 'restored';
+  area?: string | null;
+  tableName?: string | null;
+  recordId?: string | null;
+  label?: string | null;
+  changes?: Record<string, unknown> | null;
+  restoredAt?: string | null;
+}
+
+export interface PublicStats {
+  visitors: number; views: number; places: number; pledges: number; stories: number; plays: number; downloads: number;
+  music: Record<string, { plays: number; downloads: number }>;
 }
 
 export interface Collections {

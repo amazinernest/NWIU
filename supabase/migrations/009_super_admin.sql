@@ -1,0 +1,6 @@
+-- 009: a single super admin (e65web@gmail.com) above owners. Only the super admin
+-- manages the team (invite, remove, roles, per-area access), reads the audit trail
+-- and restores changes. Owners keep full access to content.
+-- Applied to the live project as migration 009_super_admin; see that migration in
+-- Supabase for the exact statements (is_super column, is_super(), guard_super trigger,
+-- super-only policies on admin_profiles and audit_log, admin_team() with is_super).

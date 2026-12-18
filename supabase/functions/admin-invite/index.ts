@@ -31,8 +31,10 @@ Deno.serve(async (req) => {
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   const { data: { user } } = await admin.auth.getUser(jwt);
   if (!user) return out({ error: 'Please sign in again.' }, 401);
-  const { data: me } = await admin.from('admin_profiles').select('role').eq('id', user.id).maybeSingle();
-  if (me?.role !== 'owner') return out({ error: 'Only the owner can manage administrators.' }, 403);
+  const { data: me } = await admin.from('admin_profiles').select('role, is_super, name, email').eq('id', user.id).maybeSingle();
+  if (!me?.is_super) return out({ error: 'Only the super admin can manage administrators.' }, 403);
+  const log = (action: string, label: string, extra: Record<string, unknown> = {}) =>
+    admin.from('audit_log').insert({ actor_id: user.id, actor_name: me.name, actor_email: me.email, action, area: 'admins', table_name: 'admin_profiles', label, changes: extra });
 
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
 
@@ -61,14 +63,17 @@ Deno.serve(async (req) => {
     }
     const { error } = await admin.from('admin_profiles').insert({ id: userId, email, name, role });
     if (error) return out({ error: error.message }, 400);
+    await log('invited', name, { email, role });
     return out({ ok: true, invited: !!inv.data?.user });
   }
 
   if (body.action === 'remove') {
     const id = String(body.id ?? '');
     if (id === user.id) return out({ error: 'You cannot remove yourself.' }, 400);
+    const { data: gone } = await admin.from('admin_profiles').select('name, email, role').eq('id', id).maybeSingle();
     const { error } = await admin.from('admin_profiles').delete().eq('id', id);
     if (error) return out({ error: error.message }, 400);
+    await log('removed', gone?.name ?? 'an administrator', { email: gone?.email, role: gone?.role });
     return out({ ok: true });
   }
 

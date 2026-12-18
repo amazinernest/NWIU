@@ -6,7 +6,7 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DataService } from './service';
-import type { AdminUser, CollectionName, MediaFile, Result, SiteSettings, SiteStats } from './types';
+import type { AdminUser, AuditEntry, CollectionName, MediaFile, PublicStats, Result, SiteSettings, SiteStats, TeamMember } from './types';
 
 // Invite and password-reset links arrive as /admin#access_token=...&type=invite|recovery.
 // Read the type before the Supabase client consumes and clears the hash.
@@ -100,6 +100,10 @@ export function createSupabaseService(url: string, anonKey: string): DataService
       const { data } = await sb.from('resources').select('*').eq('status', 'published').order('created_at');
       return camel(data);
     },
+    async publicStats() {
+      const { data, error } = await sb.rpc('public_stats');
+      return error || !data ? null : (data as PublicStats);
+    },
     track(kind, path, releaseId) {
       try {
         fetch(`${url}/functions/v1/submit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'track', kind, path, releaseId, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => undefined);
@@ -184,6 +188,23 @@ export function createSupabaseService(url: string, anonKey: string): DataService
           payload.photoUrl = media().getPublicUrl(dest).data.publicUrl;
         } else payload.publishPhoto = false;
         const { error } = await sb.rpc('publish_story_submission', { submission_id: submissionId, story: mapKeys(payload, toSnake) });
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      async team() {
+        const { data, error } = await sb.rpc('admin_team');
+        if (error || !data) return [];
+        return camel<TeamMember>(data as Record<string, unknown>[]);
+      },
+      async activity(opts = {}) {
+        let q = sb.from('audit_log').select('id, at, actor_id, actor_name, actor_email, action, area, table_name, record_id, label, changes, restored_at')
+          .order('at', { ascending: false }).limit(opts.limit ?? 200);
+        if (opts.actorId) q = q.eq('actor_id', opts.actorId);
+        if (opts.area) q = q.eq('area', opts.area);
+        const { data, error } = await q;
+        return error || !data ? [] : camel<AuditEntry>(data as Record<string, unknown>[]);
+      },
+      async restore(entryId) {
+        const { error } = await sb.rpc('restore_audit', { entry_id: entryId });
         return error ? fail(error) : { ok: true, data: undefined };
       },
       async stats(days) {

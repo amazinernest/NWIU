@@ -9,4 +9,4 @@ const forceLocal = import.meta.env.VITE_DATA === 'local';
 export const data: DataService = !forceLocal && url && key ? createSupabaseService(url, key) : localService;
 export const isDemo = data.admin.mode === 'demo';
 export * from './types';
-export { can, access } from './service';
+export { can, areas, defaultLevel, levelFor, type Area, type Level } from './service';

@@ -46,6 +46,7 @@ export const localService: DataService = {
   async event(slug) { await wait(100); return db.events.find((e) => e.slug === slug && e.status === 'published') ?? null; },
   async resources() { await wait(120); return db.resources.filter((r) => r.status === 'published'); },
   track() { /* the preview does not count visits */ },
+  async publicStats() { return null; },
   async releases() { await wait(120); return db.releases.filter((r) => r.status === 'published'); },
   async settings() { return db.settings; },
   async pledgeCount() { return db.pledges.length; },
@@ -106,7 +107,7 @@ export const localService: DataService = {
     async signIn() { return { ok: false, error: 'This preview has no sign-in server. Choose a demo role below to look around.' }; },
     async signInDemo(role: Role) {
       const user = db.admins.find((a) => a.role === role) ?? { id: id(), email: `${role}@demo.invalid`, name: `Demo ${role}`, role };
-      db.session = user; persist(); return ok(user);
+      db.session = { ...user, isSuper: role === 'owner' }; persist(); return ok(db.session);
     },
     async signOut() { db.session = null; persist(); },
     async list(name) { await wait(120); return [...db[name]] as never; },
@@ -135,6 +136,9 @@ export const localService: DataService = {
     },
     async submissionPhotoUrl() { return null; },
     async stats() { return null; },
+    async team() { return db.admins.map((a) => ({ ...a, addedAt: now(), acceptedAt: now(), lastSignInAt: now() })); },
+    async activity() { return []; },
+    async restore() { return { ok: false, error: 'The preview does not keep a history.' }; },
     async listMedia() { return []; },
     async uploadMedia() { return { ok: false, error: 'The preview cannot store files. Uploads work on the live site.' }; },
     async removeMedia() { return ok(undefined); },

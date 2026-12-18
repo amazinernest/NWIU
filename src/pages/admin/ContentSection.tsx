@@ -78,7 +78,7 @@ export function ContentSection({ user, config }: { user: AdminUser; config: Conf
   const [rows, setRows] = useState<Rec[]>([]);
   const [editing, setEditing] = useState<Rec | null>(null);
   const [msg, setMsg] = useState('');
-  const write = can(user.role, config.name, 'write');
+  const write = can(user, config.name, 'write');
   const load = async () => setRows((await data.admin.list(config.name)) as unknown as Rec[]);
   useEffect(() => { load(); setEditing(null); setMsg(''); }, [config.name]);
 

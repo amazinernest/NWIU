@@ -28,7 +28,7 @@ export function RecordsSection({ user, name }: { user: AdminUser; name: Name }) 
   return (
     <>
       <AdminHeader title={m.title} intro={m.intro}>
-        <ExportButton rows={rows} filename={`${name}.csv`} allowed={can(user.role, name, 'write')} />
+        <ExportButton rows={rows} filename={`${name}.csv`} allowed={can(user, name, 'write')} />
       </AdminHeader>
       <p className="adm-count tnum">{rows.length.toLocaleString('en-GB')} {rows.length === 1 ? 'record' : 'records'}</p>
       {rows.length === 0 ? <Empty>No records yet.</Empty> : (

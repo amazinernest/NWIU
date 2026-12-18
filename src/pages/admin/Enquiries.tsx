@@ -11,7 +11,7 @@ export function Enquiries({ user }: { user: AdminUser }) {
   const [rows, setRows] = useState<Enquiry[]>([]);
   const [k, setK] = useState<EnquiryKind | 'all'>('all');
   const [open, setOpen] = useState<string | null>(null);
-  const write = can(user.role, 'enquiries', 'write');
+  const write = can(user, 'enquiries', 'write');
   const load = async () => setRows(await data.admin.list('enquiries'));
   useEffect(() => { load(); }, []);
   const shown = rows.filter((r) => k === 'all' || r.kind === k);
