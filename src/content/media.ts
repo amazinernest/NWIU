@@ -1,4 +1,5 @@
 import whyImg from '../assets/photos/why.webp';
+import heroWomenImg from '../assets/photos/hero-women.webp';
 import facesAImg from '../assets/photos/faces-a.webp';
 import facesBImg from '../assets/photos/faces-b.webp';
 import facesCImg from '../assets/photos/faces-c.webp';
@@ -43,10 +44,10 @@ export const pexels = (id: number, w = 1400) => `https://images.pexels.com/photo
 export const media = {
   hero: slot({
     id: 'hero',
-    alt: 'Five women of different backgrounds standing together and smiling, one in a white head covering, one in a hijab, one in a grey hat.',
-    brief: 'Women of different races, faiths and ages together.',
-    ratio: '4 / 3', mobileRatio: '4 / 3', focal: '50% 30%', width: 1400,
-    src: pexels(7951669), credit: 'Photo: RDNE Stock project / Pexels',
+    alt: 'Ten smiling women of many backgrounds standing close together: African, European, East Asian, South Asian and Middle Eastern, of different ages, one in a hijab and one in a colourful head wrap.',
+    brief: 'Women of different races, faiths and ages together, from the movement\'s flier.',
+    ratio: '2 / 1', mobileRatio: '2 / 1', focal: '50% 30%', width: 1600,
+    src: heroWomenImg, concept: true,
   }),
   fitness: slot({
     id: 'fitness',
