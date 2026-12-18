@@ -18,7 +18,6 @@ export const site = {
 export type NavItem = { label: string; to: string };
 
 export const primaryNav: NavItem[] = [
-  { label: 'Home', to: '/' },
   { label: 'Our Movement', to: '/our-movement' },
   { label: 'Campaigns', to: '/campaigns' },
   { label: 'Beautiful Faces', to: '/beautiful-faces' },

@@ -138,3 +138,4 @@
 }
 
 .mission-band { margin-bottom: var(--section); }
+.header .header__inner { max-width: 88rem; }
