@@ -1,6 +1,7 @@
 export const site = {
   name: 'No Woman Is Ugly Movement',
-  slogan: 'Every Woman Is Beautiful.',
+  slogan: 'All Women Are Beautiful.',
+  tagline: 'Every Woman. Every Girl. Every Story. Every Worth.',
   campaign: "Compliment, Don't Compare.",
   domain: 'www.nowomanisugly.org',
   url: (import.meta.env.VITE_SITE_URL as string | undefined) ?? 'https://www.nowomanisugly.org',
@@ -22,6 +23,7 @@ export const primaryNav: NavItem[] = [
   { label: 'Campaigns', to: '/campaigns' },
   { label: 'Beautiful Faces', to: '/beautiful-faces' },
   { label: 'Education', to: '/education' },
+  { label: 'Fit & Wellness', to: '/fit-and-wellness' },
   { label: 'Get Involved', to: '/get-involved' },
 ];
 
@@ -39,6 +41,7 @@ export const footerNav: NavItem[] = [
   { label: 'Campaigns', to: '/campaigns' },
   { label: 'Beautiful Faces', to: '/beautiful-faces' },
   { label: 'Education', to: '/education' },
+  { label: 'Fit & Wellness', to: '/fit-and-wellness' },
   { label: 'Get Involved', to: '/get-involved' },
   { label: 'Music', to: '/music' },
   { label: 'Events', to: '/events' },

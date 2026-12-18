@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Seo } from '../components/Seo';
 import { Strike } from '../components/Strike';
-import { Photo } from '../components/Photo';
+import { Photo, srcSetFor } from '../components/Photo';
 import { ComplimentSwitch } from '../components/Compliment';
 import { PledgeForm } from '../components/PledgeForm';
 import { Newsletter } from '../components/Newsletter';
@@ -36,66 +36,124 @@ export const plannedTopics = [
   'Helping young people develop a positive identity',
 ];
 
-/** A small rounded photo set inside the headline, between words. Decorative: the faces appear again, described, below. */
-function Inline({ src, tilt }: { src: string; tilt: number }) {
-  return <span className="inline-pic" style={{ '--tilt': `${tilt}deg` } as CSSProperties} aria-hidden="true"><img src={src} alt="" width={160} height={200} /></span>;
+const pillars = [
+  { title: 'Self-Worth', text: 'Every woman deserves to know her value.', icon: 'gem' },
+  { title: 'Respect', text: 'Replace judgement with kindness.', icon: 'hands' },
+  { title: 'Inclusion', text: 'Celebrate every woman and girl.', icon: 'people' },
+  { title: 'Empowerment', text: 'Build confidence, achieve more.', icon: 'heart' },
+  { title: 'A Fairer World', text: 'Together for a more respectful society.', icon: 'globe' },
+] as const;
+
+function PillarIcon({ name }: { name: (typeof pillars)[number]['icon'] }) {
+  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+      {name === 'gem' && <><path {...p} d="M9 6h14l5 7-12 13L4 13z" /><path {...p} d="M4 13h24M12 6l-2 7 6 13 6-13-2-7" /></>}
+      {name === 'hands' && <><path {...p} d="M3 14l5-5 6 3 4-3 6 1 5 5" /><path {...p} d="M8 9l-3 9 7 6c1 1 3 1 4 0l8-7" /><path {...p} d="M14 12l-3 3c-1 1 0 3 2 2l4-3 5 4" /></>}
+      {name === 'people' && <><circle {...p} cx="16" cy="10" r="4" /><circle {...p} cx="7" cy="13" r="3" /><circle {...p} cx="25" cy="13" r="3" /><path {...p} d="M9 26c0-4 3-8 7-8s7 4 7 8M2 25c0-3 2-6 5-6M30 25c0-3-2-6-5-6" /></>}
+      {name === 'heart' && <path {...p} d="M16 27S4 19.5 4 11.5A6 6 0 0 1 16 9a6 6 0 0 1 12 2.5C28 19.5 16 27 16 27z" />}
+      {name === 'globe' && <><circle {...p} cx="16" cy="16" r="12" /><path {...p} d="M4 16h24M16 4c4 3.5 5 8 5 12s-1 8.5-5 12c-4-3.5-5-8-5-12s1-8.5 5-12z" /></>}
+    </svg>
+  );
 }
 
 function Hero() {
-  const [f0, , f2, , f4] = heroFaces;
   return (
-    <section className="hero" aria-labelledby="page-title">
-      <div className="hero__block">
-        <div className="wrap hero__inner">
-          <h1 id="page-title" className="hero__title" tabIndex={-1}>
-            <span className="hero__line">No <Inline src={f0.src} tilt={-6} /> Woman</span>{' '}
-            <span className="hero__line">Is <Inline src={f2.src} tilt={5} /> <Strike>Ugly</Strike> <Inline src={f4.src} tilt={-4} /></span>
-          </h1>
-          <p className="hero__script">Every woman is beautiful.</p>
-          <ul className="hero__fan" role="list">
-            {heroFaces.map((f, i) => (
-              <li key={f.word} className="hero__card" style={{ '--i': i } as CSSProperties}>
-                <div className="hero__frame">
-                  <img src={f.src} alt={f.alt} width={560} height={700} fetchPriority={i < 3 ? 'high' : 'auto'} decoding="async" />
-                </div>
-                <p className="hero__word">{f.word}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="hero__copy">
-            <p className="hero__campaign">Compliment, Don’t Compare.</p>
-            <p className="hero__para">A movement challenging appearance-based stereotypes and creating a world where every woman and girl is valued for who she is.</p>
-            <div className="actions hero__actions">
-              <Link to="/campaigns/pledge" className="btn btn--primary">Join the Movement</Link>
-              <Link to="/share-your-story" className="btn btn--quiet">Share Your Story</Link>
+    <section className="opening" aria-labelledby="page-title">
+      <div className="opening__band">
+        <div className="wrap opening__grid">
+          <div className="opening__text">
+            <p className="opening__eyebrow">A global movement</p>
+            <h1 id="page-title" className="opening__title" tabIndex={-1}>No Woman Is Ugly</h1>
+            <p className="opening__script">All Women Are Beautiful.</p>
+            <p className="opening__lead">A world where every woman is valued, respected and celebrated for who she is, not judged by how she looks.</p>
+            <div className="actions">
+              <Link to="/get-involved" className="btn btn--primary">Be Part of the Movement</Link>
+              <Link to="/share-your-story" className="btn btn--ghost-light btn--on-navy">Share Your Story</Link>
             </div>
           </div>
-          <p className="hero__credit">Illustrative photographs via Pexels: {heroFaces.map((f) => f.credit).join(', ')}.</p>
+          <div className="opening__photo"><Photo slot="hero" eager sizes="(min-width: 1024px) 50vw, 100vw" /></div>
         </div>
+      </div>
+      <div className="wrap">
+        <ul className="pillars" role="list" aria-label="What we stand for">
+          {pillars.map((x) => (
+            <li key={x.title} className="pillar">
+              <span className="pillar__icon"><PillarIcon name={x.icon} /></span>
+              <span><strong className="pillar__title">{x.title}</strong><span className="pillar__text">{x.text}</span></span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-function Why() {
+function MoreThan() {
   return (
-    <section className="why section" aria-labelledby="why-title">
-      <div className="wrap why__grid">
-        <h2 id="why-title" className="why__q major">When did appearance become a measure of human worth?</h2>
-        <div className="why__photo"><Photo slot="why" sizes="(min-width: 1024px) 28vw, 80vw" /></div>
-        <div className="why__copy prose">
-          <p className="lead">A word spoken casually can stay with someone for years. A comparison made in childhood can shape how a girl sees herself. A narrow definition of beauty can leave millions of women questioning whether they belong.</p>
-          <p>The No Woman Is Ugly Movement exists to challenge these attitudes and encourage a culture in which every woman and girl is treated with dignity.</p>
+    <section className="more-than section" aria-labelledby="more-title">
+      <div className="wrap">
+        <div className="more-than__head">
+          <p className="opening__eyebrow opening__eyebrow--red">Beauty has no single definition. Every woman has a place.</p>
+          <h2 id="more-title" className="major">We Are More Than Appearance.</h2>
+        </div>
+        <ul className="hero__fan" role="list">
+          {heroFaces.map((f, i) => (
+            <li key={f.word} className="hero__card" style={{ '--i': i } as CSSProperties}>
+              <div className="hero__frame">
+                <img src={f.src} srcSet={srcSetFor(f.src)} sizes="(min-width: 1024px) 16vw, 33vw" alt={f.alt} width={560} height={700} loading="lazy" decoding="async" />
+              </div>
+              <p className="hero__word">{f.word}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="more-than__copy prose">
+          <p className="lead">For too long, women and girls have been measured against unrealistic beauty standards, given hurtful labels, and made to question their worth because of how they look.</p>
+          <p>We believe every woman deserves to live confidently, freely and without fear of appearance-based judgement. We celebrate every skin tone, every body shape, every age, every culture and every unique expression of womanhood.</p>
+          <p className="more-than__punch">We are not here to tell women how to look. We are here to remind the world how to treat them.</p>
           <Link to="/our-movement" className="text-link">Discover Our Movement <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
-        <dl className="why__values">
-          {values.map((v) => (
-            <div key={v.term} className="why__value">
-              <dt className="italic-serif">{v.term}</dt>
-              <dd>{v.text}</dd>
-            </div>
-          ))}
-        </dl>
+        <p className="hero__credit">Illustrative photographs via Pexels: {heroFaces.map((f) => f.credit).join(', ')}.</p>
+      </div>
+    </section>
+  );
+}
+
+function MissionBand() {
+  return (
+    <section className="mission-band" aria-labelledby="mission-title">
+      <div className="mission-band__mission on-dark">
+        <h2 id="mission-title" className="opening__script mission-band__h">Our Mission</h2>
+        <p>To end appearance-based judgement, promote positive body image and advance the <strong>dignity, confidence and social inclusion</strong> of all women and girls.</p>
+      </div>
+      <blockquote className="mission-band__quote">
+        <p>Compliment, Don’t Compare.<br />Stop the Insult. Start the Respect.<br />Women Deserve Respect, Not a Beauty Judgement.</p>
+      </blockquote>
+      <div className="mission-band__join">
+        <h2 className="secondary">Join the Movement</h2>
+        <p>Whether you are a woman, a man, a student, a parent, an educator or an organisation, there is a place for you.</p>
+        <p>Together, we can change the conversation. Together, we can change lives.</p>
+        <Link to="/get-involved" className="btn btn--navy">Get Involved</Link>
+      </div>
+    </section>
+  );
+}
+
+function FitnessTeaser() {
+  return (
+    <section className="fit-teaser section" aria-labelledby="fit-title">
+      <div className="wrap fit-teaser__grid">
+        <div className="fit-teaser__photo"><Photo slot="fitness" sizes="(min-width: 1024px) 50vw, 100vw" /></div>
+        <div className="fit-teaser__text">
+          <p className="opening__eyebrow opening__eyebrow--red">NWIU Fit &amp; Wellness</p>
+          <h2 id="fit-title" className="major">Move your body. Celebrate yourself.</h2>
+          <p className="lead">Fitness is not about reaching a particular body shape. It is about being healthy, confident, energetic and comfortable in your own body.</p>
+          <p>Group fitness sessions, online classes, wellness talks and community events for women and girls of every age, size and ability.</p>
+          <div className="actions">
+            <Link to="/fit-and-wellness" className="btn btn--primary">Explore Fit &amp; Wellness</Link>
+            <Link to="/fit-and-wellness#join" className="text-link">Register your interest <span className="arrow" aria-hidden="true">→</span></Link>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -348,9 +406,11 @@ export default function Home() {
     <>
       <Seo title={site.name} />
       <Hero />
-      <Why />
+      <MoreThan />
+      <MissionBand />
       <Faces />
       <Compare />
+      <FitnessTeaser />
       <EducationSection />
       <StopStereotype />
       <ConvenerSection />

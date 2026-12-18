@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * BEYOND THE LABEL: the movement's one signature device.
- * A single hand-drawn rose stroke through a word (only ever "ugly"), drawn once
+ * A single hand-drawn red stroke through a word (only ever "ugly"), drawn once
  * when it first comes into view. The word stays real, selectable text; the stroke
  * is decorative and hidden from assistive technology.
  */

@@ -6,7 +6,7 @@ export function NotFound() {
     <section className="notfound section" aria-labelledby="page-title">
       <Seo title="Page not found" noindex />
       <div className="wrap">
-        <h1 id="page-title" tabIndex={-1} className="notfound__title display" style={{ color: 'var(--plum)' }}>
+        <h1 id="page-title" tabIndex={-1} className="notfound__title display" style={{ color: 'var(--navy)' }}>
           We can’t find that page.
         </h1>
         <p className="lead" style={{ marginTop: 24, maxWidth: '46ch' }}>

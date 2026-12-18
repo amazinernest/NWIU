@@ -10,6 +10,7 @@ import './styles/layout.css';
 import './styles/sections.css';
 import './styles/forms.css';
 import './styles/play.css';
+import './styles/brand.css';
 import App from './App';
 
 // memory: the self-contained preview (works inside sandboxed frames); hash: any static folder; default: production.

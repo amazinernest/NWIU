@@ -60,7 +60,7 @@ export function Pledge() {
           <h2 id="examples" className="major">What it sounds like in practice</h2>
           <dl className="def-list" style={{ marginTop: 32 }}>
             {compliments.map((c) => (
-              <div key={c.instead}><dt className="muted" style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-body)', fontWeight: 400 }}>Instead of “{c.instead}”</dt><dd className="italic-serif lead" style={{ color: 'var(--plum)' }}>“{c.try}”</dd></div>
+              <div key={c.instead}><dt className="muted" style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-body)', fontWeight: 400 }}>Instead of “{c.instead}”</dt><dd className="italic-serif lead" style={{ color: 'var(--navy)' }}>“{c.try}”</dd></div>
             ))}
           </dl>
         </div>

@@ -17,6 +17,7 @@ export function Photo({ slot, className = '', eager = false, tone = 'light', siz
       <figure className={`photo ${className}`} style={style}>
         <img
           src={m.src}
+          srcSet={srcSetFor(m.src)}
           alt={m.alt}
           width={m.width}
           height={Math.round(m.width / ratioNumber(m.ratio))}
@@ -49,4 +50,10 @@ export function Photo({ slot, className = '', eager = false, tone = 'light', siz
 function ratioNumber(r: string) {
   const [a, b] = r.split('/').map((x) => parseFloat(x));
   return a && b ? a / b : 1;
+}
+
+/** Pexels images can be requested at any width: offer the browser a few sizes. */
+export function srcSetFor(src: string) {
+  if (!src.startsWith('https://images.pexels.com/')) return undefined;
+  return [480, 800, 1200, 1800].map((w) => `${src.replace(/([?&])w=\d+/, `$1w=${w}`)} ${w}w`).join(', ');
 }

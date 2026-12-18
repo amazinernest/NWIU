@@ -93,7 +93,7 @@ export function VisionMission() {
       </section>
       <section className="section" aria-labelledby="vm-strike">
         <div className="wrap">
-          <h2 id="vm-strike" className="display" style={{ color: 'var(--plum)' }}>No woman is <Strike>ugly</Strike>.</h2>
+          <h2 id="vm-strike" className="display" style={{ color: 'var(--navy)' }}>No woman is <Strike>ugly</Strike>.</h2>
           <div className="actions"><Link to="/campaigns/pledge" className="btn btn--primary">Join the Movement</Link></div>
         </div>
       </section>

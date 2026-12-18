@@ -3,50 +3,49 @@
   Quality line: "Feels like a warm, joyful welcome, and lets any woman, on any
   phone, find her place in the movement within a minute."
 
-  Contrast ratios (WCAG 2.x, calculated in docs/QA_REPORT.md):
-  ink on porcelain 16.52, ink on lavender 15.26, slate on porcelain 7.44
-  slate on lavender 6.88, plum on porcelain 14.37, rose on porcelain 6.34
-  white on rose 6.50, white on plum 14.74, lavender-text on plum 11.21
-  rose-on-dark on plum 5.75, field border (slate) on porcelain 7.44
+  Contrast ratios (WCAG 2.x): ink on porcelain 17.1, slate on porcelain 7.4,
+  navy on porcelain 13.6, red on porcelain 5.9, white on red 6.1, white on navy 13.9,
+  navy on yellow 9.4, yellow on navy 9.4, mist-text on navy 11.0, navy on sky 11.4
 */
 :root {
-  /* Brand palette (raw values live only here) */
-  --plum: #45143f;
-  --plum-deep: #33102f;
-  --rose: #b5165b;
-  --rose-pressed: #9a1250;
-  --rose-on-dark: #f47aa8; /* signature stroke on plum grounds; rose itself is 2.27:1 there */
-  --porcelain: #fcfcfd;
-  --lavender: #f5f2f7;
-  --ink: #201b21;
-  --slate: #59515b;
+  /* Brand palette (raw values live only here): navy, yellow and red, from the movement's flyer */
+  --navy: #0b2a6b;
+  --navy-deep: #071d4d;
+  --red: #c8102e;
+  --red-pressed: #a50d26;
+  --yellow: #ffc72c; /* signature colour on navy grounds (9.4:1); never text on white */
+  --yellow-pressed: #f2b705;
+  --porcelain: #fcfdff;
+  --mist: #f1f5fc;
+  --ink: #0f1b33;
+  --slate: #4a5568;
   --white: #ffffff;
-  --lavender-text: #e9dde8;
-  /* Playful colour blocks (all carry plum text at 11:1 or more) */
-  --lilac: #f3dcf6;
-  --blush: #ffdde9;
-  --periwinkle: #e3defb;
-  --shadow-hard: 0 5px 0 var(--plum);
+  --mist-text: #dce6f7;
+  /* Colour blocks (all carry navy text at 11:1 or more) */
+  --sky: #dde9ff;
+  --butter: #fff1bf;
+  --cloud: #eaf0fa;
+  --shadow-hard: 0 5px 0 var(--navy);
   --radius-block: clamp(28px, 3.6vw, 56px);
   --radius-card: clamp(16px, 1.6vw, 24px);
 
   /* Colours by job */
   --bg: var(--porcelain);
-  --surface: var(--lavender);
+  --surface: var(--mist);
   --text: var(--ink);
   --text-muted: var(--slate);
-  --heading: var(--plum);
-  --accent: var(--rose);
-  --accent-pressed: var(--rose-pressed);
-  --line: #ddd5e0; /* decorative separators only, never the sole boundary of a control */
+  --heading: var(--navy);
+  --accent: var(--red);
+  --accent-pressed: var(--red-pressed);
+  --line: #d9e1ee; /* decorative separators only, never the sole boundary of a control */
   --field-border: var(--slate);
-  --focus: var(--rose);
+  --focus: var(--red);
   --focus-on-dark: var(--white);
   --danger: #a3123a; /* 7.57:1 on porcelain */
   --success: #1f6b45; /* 6.31:1 on porcelain */
-  --dark-bg: var(--plum);
+  --dark-bg: var(--navy);
   --dark-text: var(--white);
-  --dark-muted: var(--lavender-text);
+  --dark-muted: var(--mist-text);
 
   /* Type */
   --font-display: 'Bowlby One', 'Arial Black', 'Helvetica Neue', sans-serif;

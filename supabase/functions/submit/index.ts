@@ -36,7 +36,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const bad = (error: string, fieldErrors?: Record<string, string>) => json({ error, fieldErrors }, 400);
 
 const THEMES = ['Confidence', 'Identity', 'Overcoming bullying', 'Disability and inclusion', 'Culture', 'Achievement', 'Ageing', 'Body image', 'Resilience'];
-const KINDS = ['volunteer', 'ambassador', 'partner', 'school', 'contact', 'removal'];
+const KINDS = ['volunteer', 'ambassador', 'partner', 'school', 'contact', 'removal', 'fitness'];
 const emailOk = (v: unknown) => typeof v === 'string' && v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max + 1) : '');
 const truthy = (v: unknown) => v === true || v === 'true';

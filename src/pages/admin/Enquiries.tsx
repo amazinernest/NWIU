@@ -3,7 +3,7 @@ import { data, can, type AdminUser, type Enquiry, type EnquiryKind } from '../..
 import { AdminHeader, Empty, ExportButton, when } from './shared';
 
 const kinds: { k: EnquiryKind | 'all'; label: string }[] = [
-  { k: 'all', label: 'All' }, { k: 'volunteer', label: 'Volunteers' }, { k: 'ambassador', label: 'Ambassadors' }, { k: 'school', label: 'Schools' },
+  { k: 'all', label: 'All' }, { k: 'volunteer', label: 'Volunteers' }, { k: 'ambassador', label: 'Ambassadors' }, { k: 'school', label: 'Schools' }, { k: 'fitness', label: 'Fit & Wellness' },
   { k: 'partner', label: 'Partners' }, { k: 'contact', label: 'Messages' }, { k: 'removal', label: 'Removal requests' },
 ];
 

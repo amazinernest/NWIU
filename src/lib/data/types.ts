@@ -107,7 +107,7 @@ export interface SiteSettings {
   donationsLive: boolean;
 }
 
-export type EnquiryKind = 'volunteer' | 'ambassador' | 'partner' | 'school' | 'contact' | 'removal';
+export type EnquiryKind = 'volunteer' | 'ambassador' | 'partner' | 'school' | 'contact' | 'removal' | 'fitness';
 export interface Enquiry {
   id: string;
   kind: EnquiryKind;

@@ -1,0 +1,129 @@
+/*
+  Global brand layer: navy, yellow and red, from the movement's flyer.
+  Loaded last. Opening, pillars, mission band, Fit & Wellness.
+*/
+
+/* ---------- Buttons on navy and the navy button ---------- */
+.btn--on-navy { background: transparent; color: var(--white); border-color: var(--white); box-shadow: 0 4px 0 var(--yellow); }
+.btn--on-navy:hover { background: rgba(255, 255, 255, 0.1); box-shadow: 0 2px 0 var(--yellow); }
+.btn--navy { background: var(--navy); color: var(--white); border-color: var(--navy-deep); box-shadow: 0 4px 0 var(--navy-deep); }
+.btn--navy:hover { background: var(--navy-deep); }
+.btn--primary { border-color: var(--navy); }
+
+/* ---------- Opening ---------- */
+.opening { padding-top: var(--s-2); }
+.opening__band {
+  background: radial-gradient(120% 90% at 0% 0%, #12398f 0%, var(--navy) 45%, var(--navy-deep) 100%);
+  color: var(--white); margin-inline: clamp(0px, 1.2vw, 20px); border-radius: var(--radius-block);
+  padding-block: clamp(2.5rem, 1.6rem + 4vw, 5.5rem) clamp(5rem, 4rem + 4vw, 8rem); overflow: hidden; position: relative;
+}
+.opening__band::after { /* the yellow sweep from the flyer */
+  content: ''; position: absolute; left: -10%; right: -10%; bottom: -46px; height: 90px;
+  background: var(--yellow); transform: rotate(-2.2deg); border-radius: 50%;
+}
+.opening__grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; position: relative; z-index: 1; }
+.opening__eyebrow { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.85rem; color: var(--yellow); }
+.opening__eyebrow--red { color: var(--red); letter-spacing: 0.08em; }
+.opening__title { color: var(--white); font-size: clamp(2.6rem, 1.4rem + 5.8vw, 6.2rem); line-height: 0.95; margin-top: var(--s-3); }
+.opening__script { font-family: var(--font-script); font-weight: 700; color: var(--yellow); font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4.4rem); line-height: 1; transform: rotate(-2deg); margin-top: var(--s-2); text-transform: none; }
+.opening__lead { font-size: var(--fs-lead); margin-top: var(--s-4); max-width: 40ch; color: var(--mist-text); }
+.opening__text .actions { margin-top: var(--s-5); }
+.opening__photo .photo { border: 4px solid var(--white); box-shadow: 14px 14px 0 var(--yellow); transform: rotate(1.2deg); border-radius: var(--radius-card); }
+.opening__photo .photo__credit { background: rgba(7, 29, 77, 0.7); color: var(--white); }
+@media (min-width: 960px) { .opening__grid { grid-template-columns: 1fr 1.05fr; } }
+
+/* ---------- Pillars strip ---------- */
+.pillars {
+  list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0;
+  background: var(--white); border: 2.5px solid var(--navy); border-radius: var(--radius-card); box-shadow: 0 6px 0 var(--navy);
+  margin-top: clamp(-4.5rem, -3rem - 2vw, -3rem); position: relative; z-index: 2; padding: var(--s-2);
+}
+.pillar { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-4) var(--s-3); }
+.pillar + .pillar { border-left: 1px solid var(--line); }
+.pillar__icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--navy); color: var(--yellow); }
+.pillar__title { display: block; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; color: var(--navy); font-size: 1rem; letter-spacing: 0.02em; }
+.pillar__text { display: block; font-size: var(--fs-small); color: var(--slate); margin-top: 2px; line-height: 1.35; }
+@media (max-width: 1060px) { .pillar + .pillar { border-left: 0; } .pillar { border-bottom: 1px solid var(--line); } .pillar:last-child { border-bottom: 0; } }
+
+/* ---------- We are more than appearance ---------- */
+.more-than__head { text-align: center; display: grid; gap: var(--s-3); justify-items: center; }
+.more-than .hero__fan { margin-inline: auto; }
+.more-than__copy { margin: clamp(2rem, 1.4rem + 2vw, 3.5rem) auto 0; text-align: center; display: grid; justify-items: center; gap: 0; }
+.more-than__punch { font-family: var(--font-script); font-weight: 700; color: var(--red); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); line-height: 1.1; margin-block: var(--s-4) var(--s-4) !important; }
+.more-than .hero__credit { text-align: center; margin-inline: auto; }
+
+/* ---------- Mission band (mission | slogans | join) ---------- */
+.mission-band { display: grid; margin-inline: clamp(0px, 1.2vw, 20px); border-radius: var(--radius-block); overflow: hidden; border: 2.5px solid var(--navy); }
+.mission-band > * { padding: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); }
+.mission-band__mission { background: var(--navy); color: var(--white); }
+.mission-band__mission strong { color: var(--yellow); }
+.mission-band__h { margin: 0 0 var(--s-3); }
+.mission-band__mission p { font-size: var(--fs-lead); }
+.mission-band__quote { margin: 0; background: var(--white); display: grid; place-items: center; text-align: center; position: relative; }
+.mission-band__quote p { font-family: var(--font-display); text-transform: uppercase; color: var(--navy); font-size: clamp(1.05rem, 0.85rem + 0.7vw, 1.45rem); line-height: 1.3; }
+.mission-band__quote::before, .mission-band__quote::after { font-family: Georgia, serif; font-size: 5rem; color: var(--yellow); position: absolute; line-height: 1; }
+.mission-band__quote::before { content: '“'; top: 0.6rem; left: 1rem; }
+.mission-band__quote::after { content: '”'; bottom: -1.4rem; right: 1rem; }
+.mission-band__join { background: var(--yellow); color: var(--navy); }
+.mission-band__join p { margin-top: var(--s-3); }
+.mission-band__join .btn { margin-top: var(--s-4); }
+@media (min-width: 1000px) { .mission-band { grid-template-columns: 1fr 1.1fr 1fr; } }
+
+/* ---------- Fit & Wellness teaser ---------- */
+.fit-teaser__grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; }
+.fit-teaser__text { display: grid; gap: var(--s-3); }
+.fit-teaser__text .actions { margin-top: var(--s-3); }
+.fit-teaser__photo .photo { transform: rotate(-1.5deg); box-shadow: -12px 12px 0 var(--red); }
+@media (min-width: 960px) { .fit-teaser__grid { grid-template-columns: 1.1fr 1fr; } }
+
+/* ---------- Fit & Wellness page ---------- */
+.fit-hero { background: var(--navy); color: var(--white); margin-inline: clamp(0px, 1.2vw, 20px); border-radius: var(--radius-block); padding-block: clamp(2.5rem, 1.6rem + 4vw, 5rem); margin-top: var(--s-2); }
+.fit-hero__grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; }
+.fit-hero h1 { color: var(--white); font-size: clamp(2.2rem, 1.3rem + 4vw, 4.8rem); margin-top: var(--s-3); }
+.fit-hero__tag { font-family: var(--font-display); text-transform: uppercase; color: var(--yellow); font-size: clamp(1rem, 0.9rem + 0.6vw, 1.35rem); line-height: 1.2; margin-top: var(--s-3); }
+.fit-hero__lead { font-size: var(--fs-lead); color: var(--mist-text); margin-top: var(--s-4); max-width: 46ch; }
+.fit-hero .actions { margin-top: var(--s-5); }
+.fit-hero .photo { border: 4px solid var(--white); box-shadow: 12px 12px 0 var(--yellow); border-radius: var(--radius-card); }
+@media (min-width: 960px) { .fit-hero__grid { grid-template-columns: 1.1fr 1fr; } }
+
+.fit-intro { display: grid; gap: var(--s-4); }
+.fit-motto { font-family: var(--font-script); font-weight: 700; color: var(--red); font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.8rem); line-height: 1.1; }
+
+.fit-cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--s-4); margin-top: var(--s-5); }
+.fit-card { background: var(--white); border: 2.5px solid var(--navy); border-radius: var(--radius-card); box-shadow: 0 5px 0 var(--navy); padding: var(--s-5) var(--s-4); }
+.fit-card__num { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-family: var(--font-display); }
+.fit-card h3 { margin-top: var(--s-3); color: var(--navy); font-size: var(--fs-h3); }
+.fit-card p { margin-top: var(--s-2); color: var(--slate); }
+
+.fit-signature { background: var(--butter); }
+.fit-signature__grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: start; }
+.fit-tick { list-style: none; display: grid; gap: var(--s-2); margin-top: var(--s-4); }
+.fit-tick li { padding-left: 2rem; position: relative; font-weight: 600; color: var(--navy); }
+.fit-tick li::before { content: ''; position: absolute; left: 0; top: 0.35em; width: 1.1rem; height: 0.6rem; border-left: 3px solid var(--red); border-bottom: 3px solid var(--red); transform: rotate(-45deg); }
+@media (min-width: 960px) { .fit-signature__grid { grid-template-columns: 1fr 1fr; } }
+
+.fit-table { width: 100%; border-collapse: collapse; margin-top: var(--s-4); background: var(--white); border-radius: var(--radius-card); overflow: hidden; border: 2.5px solid var(--navy); }
+.fit-table th, .fit-table td { text-align: left; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); vertical-align: top; }
+.fit-table th { background: var(--navy); color: var(--white); font-weight: 700; }
+.fit-table td:first-child { font-weight: 700; color: var(--navy); }
+.fit-table tr:last-child td { border-bottom: 0; }
+
+.fit-who { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; }
+@media (min-width: 960px) { .fit-who { grid-template-columns: 0.8fr 1.2fr; } }
+
+.fit-philosophy { text-align: center; display: grid; gap: var(--s-3); justify-items: center; }
+.fit-philosophy .display { color: var(--white); font-size: clamp(2rem, 1.2rem + 4vw, 4.6rem); }
+.fit-philosophy__sub { font-family: var(--font-script); color: var(--yellow); font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem); line-height: 1; }
+.fit-philosophy__line { font-family: var(--font-display); text-transform: uppercase; color: var(--white); letter-spacing: 0.03em; }
+
+.fit-care { border-left: 6px solid var(--red); background: var(--mist); padding: var(--s-4) var(--s-5); border-radius: var(--radius-s); }
+.fit-care ul { margin-top: var(--s-3); padding-left: 1.2em; display: grid; gap: var(--s-1); }
+
+.fit-join { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); }
+@media (min-width: 960px) { .fit-join { grid-template-columns: 0.9fr 1.1fr; } }
+.fit-slogan { font-family: var(--font-display); text-transform: uppercase; color: var(--navy); font-size: clamp(1.1rem, 0.9rem + 0.9vw, 1.6rem); line-height: 1.2; }
+.fit-slogan span { color: var(--red); }
+
+/* ---------- Footer tagline ---------- */
+.footer__tagline { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--yellow); font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.25rem); }
+.footer__tagline span { color: var(--white); }

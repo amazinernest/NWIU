@@ -18,6 +18,7 @@ import { Contact } from './pages/Contact';
 import { Privacy, Terms, Safeguarding, Accessibility } from './pages/Legal';
 import { Unsubscribe, NewsletterPage, NewsletterConfirm } from "./pages/Unsubscribe";
 import { NotFound } from './pages/NotFound';
+import Fitness from './pages/Fitness';
 
 const Admin = lazy(() => import('./pages/admin/Admin'));
 
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="education" element={<Education />} />
         <Route path="education/school-partnerships" element={<SchoolPartnerships />} />
         <Route path="resources" element={<Resources />} />
+        <Route path="fit-and-wellness" element={<Fitness />} />
         <Route path="get-involved" element={<GetInvolved />} />
         <Route path="get-involved/volunteer" element={<Volunteer />} />
         <Route path="get-involved/ambassador" element={<Ambassador />} />

@@ -45,7 +45,7 @@ function SignIn({ onIn }: { onIn: (u: AdminUser) => void }) {
   return (
     <main className="adm-signin" id="main">
       <div className="adm-signin__box">
-        <p className="logo__name" style={{ color: 'var(--plum)' }}>No Woman Is Ugly</p>
+        <p className="logo__name" style={{ color: 'var(--navy)' }}>No Woman Is Ugly</p>
         <h1 id="page-title" className="secondary" style={{ marginTop: 16 }}>Administrator sign-in</h1>
         {isDemo ? (
           <>
@@ -106,7 +106,7 @@ function SetPassword({ step, onDone }: { step: 'invite' | 'recovery'; onDone: ()
   return (
     <main className="adm-signin" id="main">
       <div className="adm-signin__box">
-        <p className="logo__name" style={{ color: 'var(--plum)' }}>No Woman Is Ugly</p>
+        <p className="logo__name" style={{ color: 'var(--navy)' }}>No Woman Is Ugly</p>
         <h1 id="page-title" className="secondary" style={{ marginTop: 16 }}>{step === 'invite' ? 'Welcome. Choose your password' : 'Choose a new password'}</h1>
         <form onSubmit={submit} className="form" style={{ marginTop: 24 }} noValidate>
           {err && <div className="notice notice--error" role="alert"><strong>Not saved</strong>{err}</div>}
