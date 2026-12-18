@@ -54,7 +54,6 @@ export function Footer() {
           <Logo onDark />
           <p className="footer__slogan">{site.slogan}</p>
           <p className="footer__campaign italic-serif">{site.campaign}</p>
-          <p className="footer__tagline">No Woman Is Ugly. <span>All Women Are Beautiful.</span></p>
           <p className="small" style={{ marginTop: 8 }}>{site.tagline}</p>
         </div>
         <nav aria-label="Footer" className="footer__nav">
