@@ -121,7 +121,7 @@ export function Convener() {
               </>
             ) : (
               <div className="prose" style={{ marginTop: 24 }}>
-                <p>Olusola Esan convenes the No Woman Is Ugly Movement. Her biography and a personal message about why she started the movement will appear here once she has approved them.</p>
+                <p>Olusola Esan convenes the No Woman Is Ugly Movement. His biography and a personal message about why he started the movement will appear here once he has approved them.</p>
                 <p>To contact the Convener about the movement, speaking or partnerships, write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
               </div>
             )}

@@ -227,7 +227,7 @@ function ConvenerSection() {
           <p className="convener__name secondary">{site.convener.name}</p>
           <p className="muted">{site.convener.role}</p>
           {s.convenerMessage && <blockquote className="convener__quote"><p>{s.convenerMessage}</p></blockquote>}
-          <Link to="/our-movement/convener" className="text-link">Read her message <span className="arrow" aria-hidden="true">→</span></Link>
+          <Link to="/our-movement/convener" className="text-link">Read his message <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
       </div>
     </section>

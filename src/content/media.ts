@@ -78,7 +78,7 @@ export const media = {
     ratio: '4 / 5', focal: '50% 35%', width: 896,
     src: stereotypeImg, credit: 'Photo: Tubarones Photography / Pexels',
   }),
-  convener: slot({ id: 'convener', alt: 'Portrait of Olusola Esan, Convener of the No Woman Is Ugly Movement.', brief: 'Approved professional portrait of the Convener, supplied by her.', ratio: '4 / 5', focal: '50% 25%', width: 1000, src: convenerImg }),
+  convener: slot({ id: 'convener', alt: 'Portrait of Olusola Esan, Convener of the No Woman Is Ugly Movement.', brief: 'Approved professional portrait of the Convener, supplied by him.', ratio: '4 / 5', focal: '50% 30%', width: 1000, src: convenerImg }),
   support: slot({ id: 'support', alt: 'A grandmother in a purple gele smiling with her laughing baby granddaughter on her lap, both in matching purple.', brief: 'Two generations of women together.', ratio: '4 / 5', focal: '50% 58%', width: 896, src: supportImg, credit: 'Photo: Solbasstrend / Pexels' }),
   involved: slot({ id: 'involved', alt: 'Women in a meeting room listening as a colleague presents from a tablet.', brief: 'Women working together.', ratio: '4 / 3', focal: '45% 50%', width: 1345, src: involvedImg, credit: 'Photo: PICHA Stock / Pexels' }),
 } satisfies Record<string, PhotoSlot>;

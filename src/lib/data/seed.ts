@@ -56,7 +56,6 @@ export function seed(): { [K in CollectionName]: Collections[K][] } & { settings
       convenerBio: [
         'Olusola Esan is the Convener of the No Woman Is Ugly Movement, an initiative dedicated to affirming the dignity, worth, and individuality of every woman and girl.',
         'Through community storytelling, school outreach, and the “Compliment, Don’t Compare” campaign, the movement challenges appearance-based stigma and encourages a culture where women and young girls are valued for who they are.',
-        'Full biography details will be updated here shortly.',
       ].join('\n\n'),
       convenerMessage: 'Every woman is beautiful—not because she fits a single mould, but because of her dignity, her voice, and her presence in the world. Compliment, don’t compare.',
       musicPublished: false,
