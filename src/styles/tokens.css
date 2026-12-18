@@ -1,0 +1,99 @@
+/*
+  No Woman Is Ugly Movement: design tokens.
+  Quality line: "Feels like a warm, joyful welcome, and lets any woman, on any
+  phone, find her place in the movement within a minute."
+
+  Contrast ratios (WCAG 2.x, calculated in docs/QA_REPORT.md):
+  ink on porcelain 16.52, ink on lavender 15.26, slate on porcelain 7.44
+  slate on lavender 6.88, plum on porcelain 14.37, rose on porcelain 6.34
+  white on rose 6.50, white on plum 14.74, lavender-text on plum 11.21
+  rose-on-dark on plum 5.75, field border (slate) on porcelain 7.44
+*/
+:root {
+  /* Brand palette (raw values live only here) */
+  --plum: #45143f;
+  --plum-deep: #33102f;
+  --rose: #b5165b;
+  --rose-pressed: #9a1250;
+  --rose-on-dark: #f47aa8; /* signature stroke on plum grounds; rose itself is 2.27:1 there */
+  --porcelain: #fcfcfd;
+  --lavender: #f5f2f7;
+  --ink: #201b21;
+  --slate: #59515b;
+  --white: #ffffff;
+  --lavender-text: #e9dde8;
+  /* Playful colour blocks (all carry plum text at 11:1 or more) */
+  --lilac: #f3dcf6;
+  --blush: #ffdde9;
+  --periwinkle: #e3defb;
+  --shadow-hard: 0 5px 0 var(--plum);
+  --radius-block: clamp(28px, 3.6vw, 56px);
+  --radius-card: clamp(16px, 1.6vw, 24px);
+
+  /* Colours by job */
+  --bg: var(--porcelain);
+  --surface: var(--lavender);
+  --text: var(--ink);
+  --text-muted: var(--slate);
+  --heading: var(--plum);
+  --accent: var(--rose);
+  --accent-pressed: var(--rose-pressed);
+  --line: #ddd5e0; /* decorative separators only, never the sole boundary of a control */
+  --field-border: var(--slate);
+  --focus: var(--rose);
+  --focus-on-dark: var(--white);
+  --danger: #a3123a; /* 7.57:1 on porcelain */
+  --success: #1f6b45; /* 6.31:1 on porcelain */
+  --dark-bg: var(--plum);
+  --dark-text: var(--white);
+  --dark-muted: var(--lavender-text);
+
+  /* Type */
+  --font-display: 'Bowlby One', 'Arial Black', 'Helvetica Neue', sans-serif;
+  --font-script: 'Caveat Variable', 'Caveat', 'Bradley Hand', cursive;
+  --font-body: 'Source Sans 3 Variable', 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --fs-hero: clamp(2.5rem, 1.2rem + 6.4vw, 6.75rem);
+  --fs-major: clamp(1.875rem, 1rem + 3.6vw, 4rem);
+  --fs-secondary: clamp(1.375rem, 1rem + 1.5vw, 2.25rem);
+  --fs-h3: clamp(1.25rem, 1.05rem + 0.7vw, 1.5rem);
+  --fs-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem);
+  --fs-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --fs-small: 0.9375rem;
+  --fs-nav: 1.03125rem;
+  --fs-button: 1.0625rem;
+  --lh-body: 1.55;
+  --lh-heading: 1.08;
+  --lh-display: 0.98;
+  --measure: 65ch;
+
+  /* Space (multiples of 8, with 4 for fine adjustments) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 1rem;
+  --s-4: 1.5rem;
+  --s-5: 2rem;
+  --s-6: 3rem;
+  --s-7: 4rem;
+  --s-8: 6rem;
+  --s-9: 8rem;
+  --s-10: 9rem;
+  --gutter: clamp(1.25rem, 0.6rem + 3.2vw, 6rem); /* 20px at 320, 64–96px on desktop */
+  --section: clamp(3.5rem, 2rem + 6vw, 9rem); /* 56px mobile to 144px desktop */
+  --content: 80rem; /* 1280px */
+
+  /* Shape and depth */
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-full: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 160ms;
+  --t-med: 260ms;
+  --t-slow: 340ms;
+
+  --header-h: 68px;
+}
+@media (min-width: 1024px) {
+  :root { --header-h: 84px; }
+}

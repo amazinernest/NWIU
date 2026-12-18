@@ -1,0 +1,202 @@
+import type { StoryTheme } from '../../content/site';
+
+export type ReviewStatus = 'pending' | 'approved' | 'rejected' | 'removed';
+export type PublishStatus = 'draft' | 'published';
+
+export interface Story {
+  id: string;
+  slug: string;
+  displayName: string;
+  country?: string;
+  title: string;
+  intro: string;
+  body: string;
+  themes: StoryTheme[];
+  photoUrl?: string;
+  photoAlt?: string;
+  publishPhoto: boolean;
+  status: ReviewStatus;
+  publishedAt?: string;
+  createdAt: string;
+}
+
+/** Private submission. Email never leaves the admin area. */
+export interface StorySubmission {
+  id: string;
+  displayName: string;
+  email: string;
+  country?: string;
+  title: string;
+  story: string;
+  themes: StoryTheme[];
+  photoName?: string;
+  /** Path inside the private story-photos bucket (live site only). */
+  photoPath?: string;
+  consentStory: boolean;
+  consentPhoto: boolean;
+  privacyAck: boolean;
+  ageConfirmed: boolean;
+  status: ReviewStatus;
+  moderatorNote?: string;
+  createdAt: string;
+}
+
+export interface Article {
+  id: string;
+  slug: string;
+  title: string;
+  standfirst: string;
+  body: string; // paragraphs separated by blank lines; lines starting "## " are subheadings
+  author: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  status: PublishStatus;
+  publishedAt?: string;
+  createdAt: string;
+}
+
+export interface EventItem {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  startsAt: string;
+  endsAt?: string;
+  venue: string;
+  city: string;
+  online: boolean;
+  registrationUrl?: string;
+  status: PublishStatus;
+  createdAt: string;
+}
+
+export type ResourceAudience = 'Schools' | 'Teachers' | 'Parents and carers' | 'Young people' | 'Youth organisations';
+export interface Resource {
+  id: string;
+  title: string;
+  description: string;
+  audience: ResourceAudience[];
+  format: string;
+  fileUrl?: string;
+  inDevelopment: boolean;
+  status: PublishStatus;
+  createdAt: string;
+}
+
+export interface MusicRelease {
+  id: string;
+  title: string;
+  kind: 'Anthem' | 'Single' | 'Album' | 'Music video';
+  releasedOn?: string;
+  description: string;
+  artworkUrl?: string;
+  spotifyUrl?: string;
+  appleMusicUrl?: string;
+  youtubeUrl?: string;
+  status: PublishStatus;
+  createdAt: string;
+}
+
+export interface SiteSettings {
+  convenerPublished: boolean;
+  convenerBio: string;
+  convenerMessage: string;
+  convenerPhotoUrl?: string;
+  musicPublished: boolean;
+  donationsLive: boolean;
+}
+
+export type EnquiryKind = 'volunteer' | 'ambassador' | 'partner' | 'school' | 'contact' | 'removal';
+export interface Enquiry {
+  id: string;
+  kind: EnquiryKind;
+  name: string;
+  email: string;
+  fields: Record<string, string>;
+  status: 'new' | 'in-progress' | 'closed';
+  createdAt: string;
+}
+
+export interface Pledge {
+  id: string;
+  firstName?: string;
+  country?: string;
+  emailOptIn: boolean;
+  email?: string;
+  createdAt: string;
+}
+
+export interface Subscriber {
+  id: string;
+  email: string;
+  consentText: string;
+  status: 'pending' | 'subscribed' | 'unsubscribed';
+  createdAt: string;
+}
+
+export interface Donation {
+  id: string;
+  amountPence: number;
+  currency: 'GBP' | 'USD' | 'EUR' | 'NGN';
+  frequency: 'one-off' | 'monthly';
+  status: 'intent' | 'paid' | 'failed' | 'refunded';
+  providerRef?: string;
+  receiptSent: boolean;
+  createdAt: string;
+}
+
+export type Role = 'owner' | 'editor' | 'moderator' | 'viewer';
+export interface AdminUser {
+  id: string;
+  email: string;
+  name: string;
+  role: Role;
+}
+
+export interface Collections {
+  stories: Story;
+  storySubmissions: StorySubmission;
+  articles: Article;
+  events: EventItem;
+  resources: Resource;
+  releases: MusicRelease;
+  enquiries: Enquiry;
+  pledges: Pledge;
+  subscribers: Subscriber;
+  donations: Donation;
+  admins: AdminUser;
+}
+export type CollectionName = keyof Collections;
+
+export interface StoryInput {
+  displayName: string;
+  email: string;
+  country?: string;
+  title: string;
+  story: string;
+  themes: StoryTheme[];
+  photo?: File | null;
+  consentStory: boolean;
+  consentPhoto: boolean;
+  privacyAck: boolean;
+  ageConfirmed: boolean;
+}
+
+/** Everything a public form sends also carries these anti-spam fields. */
+export interface SpamGuard {
+  website?: string; // honeypot, must be empty
+  startedAt: number; // ms timestamp when the form was first shown
+  turnstileToken?: string;
+}
+
+export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string; fieldErrors?: Record<string, string> };
+
+/** A file in the public media library (images, PDFs, audio for the site). */
+export interface MediaFile {
+  name: string;
+  url: string;
+  size: number;
+  type: string;
+  createdAt: string;
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-preview
+.env.local
+.env*.local
+dist-single
+.DS_Store
+__MACOSX

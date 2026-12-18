@@ -1,0 +1,223 @@
+/**
+ * Production adapter. Reads public content through row-level security, sends every
+ * public form to the `submit` Edge Function (server-side validation, Turnstile check,
+ * rate limiting) and uses Supabase Auth for the admin area. Only the public anon key
+ * is ever in the browser; the service-role key lives in the Edge Function's secrets.
+ */
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { DataService } from './service';
+import type { AdminUser, CollectionName, MediaFile, Result, SiteSettings } from './types';
+
+// Invite and password-reset links arrive as /admin#access_token=...&type=invite|recovery.
+// Read the type before the Supabase client consumes and clears the hash.
+const linkType = (() => {
+  try { const t = new URLSearchParams(window.location.hash.slice(1)).get('type'); return t === 'invite' || t === 'recovery' ? t : null; }
+  catch { return null; }
+})();
+let passwordStep: 'invite' | 'recovery' | null = linkType;
+
+const tables: Record<CollectionName, string> = {
+  stories: 'stories',
+  storySubmissions: 'story_submissions',
+  articles: 'articles',
+  events: 'events',
+  resources: 'resources',
+  releases: 'music_releases',
+  enquiries: 'enquiries',
+  pledges: 'pledges',
+  subscribers: 'subscribers',
+  donations: 'donations',
+  admins: 'admin_profiles',
+};
+
+const toCamel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+const toSnake = (s: string) => s.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());
+function mapKeys<T>(obj: Record<string, unknown>, f: (k: string) => string): T {
+  return Object.fromEntries(Object.entries(obj).map(([k, v]) => [f(k), v])) as T;
+}
+const camel = <T,>(rows: Record<string, unknown>[] | null): T[] => (rows ?? []).map((r) => mapKeys<T>(r, toCamel));
+const fail = (error: unknown): Result<never> => ({ ok: false, error: error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error) });
+
+export function createSupabaseService(url: string, anonKey: string): DataService {
+  const sb: SupabaseClient = createClient(url, anonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+  sb.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') passwordStep = 'recovery'; });
+
+  async function callFn<T>(name: string, body: Record<string, unknown>): Promise<Result<T>> {
+    const { data, error } = await sb.functions.invoke(name, { body });
+    if (error) {
+      try { const ctx = await (error as { context?: Response }).context?.json(); if (ctx?.error) return { ok: false, error: ctx.error }; } catch { /* ignore */ }
+      return { ok: false, error: 'That did not work just now. Please try again.' };
+    }
+    return { ok: true, data: data as T };
+  }
+  const media = () => sb.storage.from('site-media');
+  const toMedia = (o: { name: string; created_at?: string | null; metadata?: { [k: string]: unknown } | null }): MediaFile => ({
+    name: o.name,
+    url: media().getPublicUrl(o.name).data.publicUrl,
+    size: Number(o.metadata?.size ?? 0),
+    type: String(o.metadata?.mimetype ?? ''),
+    createdAt: o.created_at ?? '',
+  });
+
+  async function submit<T = undefined>(body: Record<string, unknown> | FormData): Promise<Result<T>> {
+    const { data, error } = await sb.functions.invoke('submit', { body });
+    if (error) {
+      try {
+        const ctx = await (error as { context?: Response }).context?.json();
+        if (ctx?.error) return { ok: false, error: ctx.error, fieldErrors: ctx.fieldErrors };
+      } catch { /* fall through */ }
+      return { ok: false, error: 'We could not send that just now. Please try again in a minute.' };
+    }
+    return { ok: true, data: data as T };
+  }
+
+  return {
+    async publishedStories() {
+      const { data } = await sb.from('stories').select('*').eq('status', 'approved').order('published_at', { ascending: false });
+      return camel(data);
+    },
+    async story(slug) {
+      const { data } = await sb.from('stories').select('*').eq('slug', slug).eq('status', 'approved').maybeSingle();
+      return data ? camel<never>([data])[0] : null;
+    },
+    async publishedArticles() {
+      const { data } = await sb.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false });
+      return camel(data);
+    },
+    async article(slug) {
+      const { data } = await sb.from('articles').select('*').eq('slug', slug).eq('status', 'published').maybeSingle();
+      return data ? camel<never>([data])[0] : null;
+    },
+    async upcomingEvents() {
+      const { data } = await sb.from('events').select('*').eq('status', 'published').gte('starts_at', new Date(Date.now() - 86400000).toISOString()).order('starts_at');
+      return camel(data);
+    },
+    async event(slug) {
+      const { data } = await sb.from('events').select('*').eq('slug', slug).eq('status', 'published').maybeSingle();
+      return data ? camel<never>([data])[0] : null;
+    },
+    async resources() {
+      const { data } = await sb.from('resources').select('*').eq('status', 'published').order('created_at');
+      return camel(data);
+    },
+    async releases() {
+      const { data } = await sb.from('music_releases').select('*').eq('status', 'published').order('released_on', { ascending: false });
+      return camel(data);
+    },
+    async settings() {
+      const { data } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+      const fallback: SiteSettings = { convenerPublished: false, convenerBio: '', convenerMessage: '', musicPublished: false, donationsLive: false };
+      return data ? { ...fallback, ...mapKeys<SiteSettings>(data, toCamel) } : fallback;
+    },
+    async pledgeCount() {
+      const { data, error } = await sb.rpc('pledge_count');
+      return error ? null : (data as number);
+    },
+
+    async submitStory(input, guard) {
+      const fd = new FormData();
+      fd.set('type', 'story');
+      const { photo, themes, ...rest } = input;
+      for (const [k, v] of Object.entries(rest)) fd.set(k, String(v ?? ''));
+      fd.set('themes', JSON.stringify(themes));
+      if (photo) fd.set('photo', photo);
+      fd.set('website', guard.website ?? '');
+      fd.set('startedAt', String(guard.startedAt));
+      fd.set('turnstileToken', guard.turnstileToken ?? '');
+      return submit(fd);
+    },
+    submitEnquiry: (kind, data, guard) => submit({ type: 'enquiry', kind, ...data, ...guard }),
+    submitPledge: (data, guard) => submit<{ count: number | null }>({ type: 'pledge', ...data, ...guard }),
+    subscribe: (email, consentText, guard) => submit({ type: 'subscribe', email, consentText, ...guard }),
+    unsubscribe: (email) => submit({ type: 'unsubscribe', email }),
+    confirmSubscription: (token) => submit({ type: 'confirm', token }),
+
+    admin: {
+      mode: 'live',
+      async currentUser() {
+        const { data: { user } } = await sb.auth.getUser();
+        if (!user) return null;
+        const { data } = await sb.from('admin_profiles').select('*').eq('id', user.id).maybeSingle();
+        return data ? mapKeys<AdminUser>(data, toCamel) : null;
+      },
+      async signIn(email, password) {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return { ok: false, error: 'Email or password not recognised.' };
+        const user = await this.currentUser();
+        if (!user) { await sb.auth.signOut(); return { ok: false, error: 'This account does not have administrator access.' }; }
+        return { ok: true, data: user };
+      },
+      async signOut() { await sb.auth.signOut(); },
+      async list(name) {
+        const { data, error } = await sb.from(tables[name]).select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        return camel(data);
+      },
+      async create(name, item) {
+        const { data, error } = await sb.from(tables[name]).insert(mapKeys<Record<string, unknown>>(item as Record<string, unknown>, toSnake)).select().single();
+        return error ? fail(error) : { ok: true, data: camel<never>([data])[0] };
+      },
+      async update(name, id, patch) {
+        const { error } = await sb.from(tables[name]).update(mapKeys<Record<string, unknown>>(patch as Record<string, unknown>, toSnake)).eq('id', id);
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      async remove(name, id) {
+        const { error } = await sb.from(tables[name]).delete().eq('id', id);
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      async saveSettings(patch) {
+        const { error } = await sb.from('site_settings').update(mapKeys<Record<string, unknown>>(patch as Record<string, unknown>, toSnake)).eq('id', 1);
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      async publishSubmission(submissionId, story, photoPath) {
+        const payload = { ...story } as Record<string, unknown>;
+        // With the contributor's permission, copy the private photo into the public media bucket.
+        if (story.publishPhoto && photoPath) {
+          const dest = `stories/${photoPath}`;
+          const { error: copyErr } = await sb.storage.from('story-photos').copy(photoPath, dest, { destinationBucket: 'site-media' });
+          if (copyErr && !/exists/i.test(copyErr.message)) return { ok: false, error: `The photograph could not be published: ${copyErr.message}` };
+          payload.photoUrl = media().getPublicUrl(dest).data.publicUrl;
+        } else payload.publishPhoto = false;
+        const { error } = await sb.rpc('publish_story_submission', { submission_id: submissionId, story: mapKeys(payload, toSnake) });
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      async submissionPhotoUrl(path) {
+        const { data } = await sb.storage.from('story-photos').createSignedUrl(path, 600);
+        return data?.signedUrl ?? null;
+      },
+      async listMedia() {
+        const [top, stories] = await Promise.all([
+          media().list('', { limit: 500, sortBy: { column: 'created_at', order: 'desc' } }),
+          media().list('stories', { limit: 500, sortBy: { column: 'created_at', order: 'desc' } }),
+        ]);
+        const files = (top.data ?? []).filter((o) => o.id).map(toMedia);
+        const storyFiles = (stories.data ?? []).filter((o) => o.id).map((o) => toMedia({ ...o, name: `stories/${o.name}` }));
+        return [...files, ...storyFiles];
+      },
+      async uploadMedia(file) {
+        const safe = file.name.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '') || 'file';
+        const name = `${Date.now().toString(36)}-${safe}`;
+        const { error } = await media().upload(name, file, { contentType: file.type, cacheControl: '31536000' });
+        if (error) return { ok: false, error: /mime|type/i.test(error.message) ? 'That kind of file is not allowed. Use JPG, PNG, WebP, SVG, PDF or MP3.' : /size|large/i.test(error.message) ? 'That file is too large (25 MB maximum).' : error.message };
+        return { ok: true, data: { name, url: media().getPublicUrl(name).data.publicUrl, size: file.size, type: file.type, createdAt: new Date().toISOString() } };
+      },
+      async removeMedia(name) {
+        const { error } = await media().remove([name]);
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      inviteAdmin: (input) => callFn<{ invited: boolean }>('admin-invite', { action: 'invite', ...input }),
+      async removeAdmin(id) { const r = await callFn('admin-invite', { action: 'remove', id }); return r.ok ? { ok: true, data: undefined } : r; },
+      async requestPasswordReset(email) {
+        const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/admin` });
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      pendingPasswordStep: () => passwordStep,
+      async setPassword(password) {
+        const { error } = await sb.auth.updateUser({ password });
+        if (error) return fail(error);
+        passwordStep = null;
+        return { ok: true, data: undefined };
+      },
+    },
+  };
+}
