@@ -4,7 +4,7 @@ import { slugify } from '../../lib/validation';
 import { AdminHeader, Empty, when } from './shared';
 
 type Field = { key: string; label: string; type: 'text' | 'textarea' | 'url' | 'datetime' | 'date' | 'checkbox' | 'select' | 'multi'; options?: string[]; hint?: string; required?: boolean; upload?: string; max?: number; pattern?: RegExp; patternMsg?: string };
-type Config = { name: Extract<CollectionName, 'articles' | 'events' | 'resources' | 'releases'>; title: string; intro: string; singular: string; fields: Field[]; columns: { key: string; label: string; date?: boolean }[]; blank: Record<string, unknown>; slugFrom?: string; publishDateKey?: string };
+type Config = { name: Extract<CollectionName, 'articles' | 'events' | 'resources' | 'releases'>; title: string; intro: string; singular: string; fields: Field[]; columns: { key: string; label: string; date?: boolean; dayOnly?: boolean }[]; blank: Record<string, unknown>; slugFrom?: string; publishDateKey?: string };
 
 export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'releases', Config> = {
   articles: {
@@ -67,7 +67,7 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
       { key: 'appleMusicUrl', label: 'Apple Music link', type: 'url', pattern: /^https:\/\/music\.apple\.com\//, patternMsg: 'Use the link from Apple Music: Share → Copy link. It starts with https://music.apple.com/' },
       { key: 'youtubeUrl', label: 'YouTube link', type: 'url', pattern: /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//, patternMsg: 'Use the link from YouTube: Share → Copy. It starts with https://www.youtube.com/ or https://youtu.be/', hint: 'Videos must have captions before publishing.' },
     ],
-    columns: [{ key: 'title', label: 'Title' }, { key: 'kind', label: 'Type' }, { key: 'releasedOn', label: 'Released', date: true }],
+    columns: [{ key: 'title', label: 'Title' }, { key: 'kind', label: 'Type' }, { key: 'releasedOn', label: 'Released', dayOnly: true }],
     blank: { title: '', kind: 'Single', releasedOn: '', description: '', audioUrl: '', allowDownload: true, artworkUrl: '', spotifyUrl: '', appleMusicUrl: '', youtubeUrl: '', status: 'draft' },
   },
 };
@@ -103,7 +103,7 @@ export function ContentSection({ user, config }: { user: AdminUser; config: Conf
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                {config.columns.map((c) => <td key={c.key} className={c.date ? 'tnum' : undefined}>{c.date ? when(r[c.key] as string) : String(r[c.key] ?? '')}</td>)}
+                {config.columns.map((c) => <td key={c.key} className={c.date || c.dayOnly ? 'tnum' : undefined}>{c.dayOnly ? (r[c.key] ? new Date(String(r[c.key])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '') : c.date ? when(r[c.key] as string) : String(r[c.key] ?? '')}</td>)}
                 <td><span className={`adm-status adm-status--${r.status}`}>{r.status === 'published' ? 'Live' : 'Draft'}</span></td>
                 <td className="adm-actions">
                   {write ? (
@@ -144,8 +144,8 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
       const val = String(out[f.key] ?? '');
       if (f.required && !val) er[f.key] = `${f.label} is required.`;
       else if (f.max && val.length > f.max) er[f.key] = `Keep this to ${f.max} characters or fewer (now ${val.length}).`;
-      else if (f.type === 'url' && val && !/^https:\/\/\S+$/.test(val)) er[f.key] = 'Use a full link starting with https://';
       else if (f.pattern && val && !f.pattern.test(val)) er[f.key] = f.patternMsg ?? 'This link is not in the right format.';
+      else if (f.type === 'url' && val && !/^https:\/\/\S+$/.test(val)) er[f.key] = 'Use a full link starting with https://';
     }
     if (config.name === 'articles' && out.imageUrl && !out.imageAlt) er.imageAlt = 'Describe the picture in a few words.';
     if (config.name === 'events' && out.endsAt && out.startsAt && new Date(String(out.endsAt)) < new Date(String(out.startsAt))) er.endsAt = 'The end must be after the start.';
