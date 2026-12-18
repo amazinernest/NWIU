@@ -129,6 +129,12 @@
 .footer__tagline span { color: var(--white); }
 
 /* ---------- Header: seven links fit beside the button ---------- */
-@media (max-width: 1500px) { .nav__link { padding: 0 8px; font-size: 0.74rem; letter-spacing: 0.02em; } .nav__list { gap: 0; } }
+.nav__list { gap: 2px; }
+.nav__list > li { flex: none; }
+.nav__link { padding: 0 9px; font-size: 0.74rem; letter-spacing: 0.02em; white-space: nowrap; }
+@media (min-width: 1240px) and (max-width: 1319px) {
+  .nav { display: none; }
+  .burger { display: inline-flex; }
+}
 
 .mission-band { margin-bottom: var(--section); }
