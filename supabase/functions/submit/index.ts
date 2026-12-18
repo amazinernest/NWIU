@@ -160,15 +160,15 @@ async function handle(req: Request): Promise<Response> {
     if (optIn && !emailOk(body.email)) return bad('Please check the form.', { email: 'Enter a valid email address.' });
     const { error } = await db.from('pledges').insert({ first_name: str(body.firstName, 80) || null, country: str(body.country, 60) || null, email_opt_in: optIn, email: optIn ? String(body.email).trim() : null, ip_hash: ipHash });
     if (error) return json({ error: 'Your pledge could not be recorded. Please try again.' }, 500);
-    if (optIn) await subscribe(String(body.email), 'Opted in when taking the pledge');
+    const confirmEmailSent = optIn ? await subscribe(String(body.email), 'Opted in when taking the pledge') : false;
     const { data: count } = await db.rpc('pledge_count');
-    return json({ count });
+    return json({ count, confirmEmailSent });
   }
 
   if (type === 'subscribe') {
     if (!emailOk(body.email)) return bad('Please check the form.', { email: 'Enter a valid email address.' });
-    await subscribe(String(body.email), str(body.consentText, 400));
-    return json({ ok: true });
+    const confirmEmailSent = await subscribe(String(body.email), str(body.consentText, 400));
+    return json({ ok: true, confirmEmailSent });
   }
 
   if (type === 'unsubscribe') {
@@ -179,11 +179,23 @@ async function handle(req: Request): Promise<Response> {
   return bad('Unknown request.');
 }
 
-async function subscribe(email: string, consentText: string) {
+/**
+ * Adds or re-adds a subscriber. With an email service configured, the address must
+ * be confirmed from a link (double opt-in) and this returns true. Without one, no
+ * email can be sent, so the address is subscribed on the consent given in the form
+ * and this returns false.
+ */
+async function subscribe(email: string, consentText: string): Promise<boolean> {
   const e = email.trim().toLowerCase();
-  // Someone already confirmed stays confirmed; signing up again is not a reason to ask twice.
   const { data: existing } = await db.from('subscribers').select('status').eq('email', e).maybeSingle();
-  if (existing?.status === 'subscribed') return;
-  const { data } = await db.from('subscribers').upsert({ email: e, consent_text: consentText, status: 'pending' }, { onConflict: 'email' }).select('confirm_token').single();
-  if (data) await sendMail(e, 'Please confirm your subscription', `Confirm that you would like news from the No Woman Is Ugly Movement:\n${SITE}/newsletter/confirm?token=${data.confirm_token}\n\nIf you did not ask for this, ignore this email and you will not be subscribed.`);
+  if (existing?.status === 'subscribed') return false;
+  const canEmail = !!Deno.env.get('RESEND_API_KEY');
+  const row: Record<string, string | null> = canEmail
+    ? { email: e, consent_text: consentText, status: 'pending', unsubscribed_at: null }
+    : { email: e, consent_text: consentText, status: 'subscribed', confirmed_at: new Date().toISOString(), unsubscribed_at: null };
+  const { data, error } = await db.from('subscribers').upsert(row, { onConflict: 'email' }).select('confirm_token').single();
+  if (error) throw error;
+  if (!canEmail || !data) return false;
+  await sendMail(e, 'Please confirm your subscription', `Confirm that you would like news from the No Woman Is Ugly Movement:\n${SITE}/newsletter/confirm?token=${data.confirm_token}\n\nIf you did not ask for this, ignore this email and you will not be subscribed.`);
+  return true;
 }

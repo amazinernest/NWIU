@@ -127,8 +127,8 @@ export function createSupabaseService(url: string, anonKey: string): DataService
       return submit(fd);
     },
     submitEnquiry: (kind, data, guard) => submit({ type: 'enquiry', kind, ...data, ...guard }),
-    submitPledge: (data, guard) => submit<{ count: number | null }>({ type: 'pledge', ...data, ...guard }),
-    subscribe: (email, consentText, guard) => submit({ type: 'subscribe', email, consentText, ...guard }),
+    submitPledge: (data, guard) => submit<{ count: number | null; confirmEmailSent?: boolean }>({ type: 'pledge', ...data, ...guard }),
+    subscribe: (email, consentText, guard) => submit<{ confirmEmailSent?: boolean }>({ type: 'subscribe', email, consentText, ...guard }),
     unsubscribe: (email) => submit({ type: 'unsubscribe', email }),
     confirmSubscription: (token) => submit({ type: 'confirm', token }),
 

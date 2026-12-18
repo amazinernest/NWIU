@@ -20,6 +20,7 @@ export function PledgeForm({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const [emailErr, setEmailErr] = useState<string>();
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [msg, setMsg] = useState('');
+  const [sent, setSent] = useState(false);
   const [count, setCount] = useState<number | null>(null);
   const [hp, setHp] = useState('');
   const startedAt = useStartedAt();
@@ -36,7 +37,7 @@ export function PledgeForm({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
     }
     setState('busy');
     const res = await data.submitPledge({ firstName, country, email: optIn ? email : undefined, emailOptIn: optIn }, { website: hp, startedAt, turnstileToken });
-    if (res.ok) { setState('done'); if (res.data.count !== null) setCount(res.data.count); }
+    if (res.ok) { setSent(!!res.data.confirmEmailSent); setState('done'); if (res.data.count !== null) setCount(res.data.count); }
     else { setState('error'); setMsg(res.error); }
   }
 
@@ -52,7 +53,7 @@ export function PledgeForm({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
         <div className="form-success" role="status" tabIndex={-1} ref={(el) => el?.focus()}>
           <h3 className="secondary">Thank you{firstName ? `, ${firstName}` : ''}.</h3>
           <p>Your pledge is recorded. The next time you hear a comparison, you know what to say instead.</p>
-          {optIn && <p>We have sent a confirmation link to {email}.</p>}
+          {optIn && <p>{sent ? `We have sent a confirmation link to ${email}.` : `Our news will come to ${email}.`}</p>}
           <p><Link className="text-link" to="/share-your-story">Share your own story <span className="arrow" aria-hidden="true">→</span></Link></p>
         </div>
         {countLine}

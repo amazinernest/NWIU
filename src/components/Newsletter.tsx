@@ -10,6 +10,7 @@ const CONSENT = 'I would like to receive emails about campaigns, education work,
 
 export function Newsletter() {
   const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; consent?: string }>({});
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
@@ -26,7 +27,7 @@ export function Newsletter() {
     if (next.email || next.consent) return;
     setState('busy');
     const res = await data.subscribe(email, CONSENT, { website: hp, startedAt, turnstileToken });
-    if (res.ok) setState('done');
+    if (res.ok) { setSent(!!res.data?.confirmEmailSent); setState('done'); }
     else { setState('error'); setMsg(res.error); }
   }
 
@@ -37,14 +38,23 @@ export function Newsletter() {
           <h2 id="nl-title" className="major">Stay Connected</h2>
           <p className="lead newsletter__copy">Receive news about our campaigns, educational initiatives, events and opportunities to get involved.</p>
           <p className="small muted newsletter__privacy">
-            About one email a month. We confirm your address before adding you, never share it, and every email has an unsubscribe link.
+            About one email a month. We never share your address, and every email has an unsubscribe link.
             Read the <Link to="/privacy">privacy notice</Link>, or <Link to="/newsletter/unsubscribe">unsubscribe here</Link>.
           </p>
         </div>
         {state === 'done' ? (
           <div className="form-success" role="status" tabIndex={-1} ref={(el) => el?.focus()}>
-            <h3 className="secondary">Check your inbox</h3>
-            <p>We have sent a confirmation link to <strong>{email}</strong>. You are not subscribed until you click it.</p>
+            {sent ? (
+              <>
+                <h3 className="secondary">Check your inbox</h3>
+                <p>We have sent a confirmation link to <strong>{email}</strong>. You are not subscribed until you click it.</p>
+              </>
+            ) : (
+              <>
+                <h3 className="secondary">You are subscribed</h3>
+                <p>Thank you. Our news will come to <strong>{email}</strong>, and every email has an unsubscribe link.</p>
+              </>
+            )}
           </div>
         ) : (
           <form className="newsletter__form" noValidate onSubmit={onSubmit}>

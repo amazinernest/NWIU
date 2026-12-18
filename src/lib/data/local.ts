@@ -72,18 +72,18 @@ export const localService: DataService = {
     await wait();
     db.pledges.unshift({ id: id(), firstName: data.firstName?.trim() || undefined, country: data.country?.trim() || undefined, emailOptIn: data.emailOptIn, email: data.emailOptIn ? data.email?.trim() : undefined, createdAt: now() });
     if (data.emailOptIn && data.email && isEmail(data.email) && !db.subscribers.some((s) => s.email === data.email)) {
-      db.subscribers.unshift({ id: id(), email: data.email.trim(), consentText: 'Opted in when taking the pledge', status: 'pending', createdAt: now() });
+      db.subscribers.unshift({ id: id(), email: data.email.trim(), consentText: 'Opted in when taking the pledge', status: 'subscribed', createdAt: now() });
     }
     persist(); return ok({ count: db.pledges.length });
   },
   async subscribe(email, consentText, guard) {
-    const g = guardCheck(guard); if (g === 'drop') return ok(undefined); if (g) return g;
+    const g = guardCheck(guard); if (g === 'drop') return ok({ confirmEmailSent: false }); if (g) return g;
     await wait();
     const e = email.trim().toLowerCase();
     const existing = db.subscribers.find((s) => s.email === e);
-    if (existing) existing.status = 'pending';
-    else db.subscribers.unshift({ id: id(), email: e, consentText, status: 'pending', createdAt: now() });
-    persist(); return ok(undefined);
+    if (existing) existing.status = 'subscribed';
+    else db.subscribers.unshift({ id: id(), email: e, consentText, status: 'subscribed', createdAt: now() });
+    persist(); return ok({ confirmEmailSent: false });
   },
   async unsubscribe(email) {
     await wait();
