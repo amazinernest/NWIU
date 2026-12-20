@@ -41,6 +41,7 @@ export const navGroups: NavGroup[] = [
     { label: 'Music', to: '/music', note: 'The sound of the movement' },
   ] },
   { label: 'Get Involved', items: [
+    { label: 'Stand With Us', to: '/stand-with-us', note: 'Add your name to the public pledge' },
     { label: 'Ways to Get Involved', to: '/get-involved', note: 'Find your place in the movement' },
     { label: 'Volunteer', to: '/get-involved/volunteer', note: 'Give your time and skills' },
     { label: 'Become an Ambassador', to: '/get-involved/ambassador', note: 'Carry the message where you are' },

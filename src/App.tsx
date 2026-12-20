@@ -7,6 +7,7 @@ import { data } from './lib/data';
 import Home from './pages/Home';
 import { About, VisionMission, Convener } from './pages/Movement';
 import { Campaigns, Pledge } from './pages/Campaigns';
+import { StandWithUs } from './pages/StandWithUs';
 import { BeautifulFaces, StoryPage } from './pages/Faces';
 import { ShareStory, StoryGuidelines } from './pages/ShareStory';
 import { Education, SchoolPartnerships, Resources } from './pages/Education';
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="our-movement/convener" element={<Convener />} />
         <Route path="campaigns" element={<Campaigns />} />
         <Route path="campaigns/pledge" element={<Pledge />} />
+        <Route path="stand-with-us" element={<StandWithUs />} />
         <Route path="beautiful-faces" element={<BeautifulFaces />} />
         <Route path="beautiful-faces/:slug" element={<StoryPage />} />
         <Route path="share-your-story" element={<ShareStory />} />

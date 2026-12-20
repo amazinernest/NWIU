@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import type React from 'react';
 import { Link } from 'react-router-dom';
 import { Checkbox, Honeypot, SubmitButton, TextField } from './Form';
 import { data, isDemo } from '../lib/data';
@@ -12,7 +13,7 @@ import { useTurnstile } from './Turnstile';
  * for only if the visitor chooses to hear from us. The count shown is read from
  * stored submissions and is hidden until there is at least one.
  */
-export function PledgeForm({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+export function PledgeForm({ tone = 'dark', onCount, hideCount, after }: { tone?: 'dark' | 'light'; onCount?: (n: number) => void; hideCount?: boolean; after?: React.ReactNode }) {
   const [firstName, setFirstName] = useState('');
   const [country, setCountry] = useState('');
   const [optIn, setOptIn] = useState(false);
@@ -37,11 +38,11 @@ export function PledgeForm({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
     }
     setState('busy');
     const res = await data.submitPledge({ firstName, country, email: optIn ? email : undefined, emailOptIn: optIn }, { website: hp, startedAt, turnstileToken });
-    if (res.ok) { setSent(!!res.data.confirmEmailSent); setState('done'); if (res.data.count !== null) setCount(res.data.count); }
+    if (res.ok) { setSent(!!res.data.confirmEmailSent); setState('done'); if (res.data.count !== null) { setCount(res.data.count); onCount?.(res.data.count); } }
     else { setState('error'); setMsg(res.error); }
   }
 
-  const countLine = count && count > 0 ? (
+  const countLine = !hideCount && count && count > 0 ? (
     <p className="pledge__count tnum">
       {count.toLocaleString('en-GB')} {count === 1 ? 'person has' : 'people have'} taken the pledge{isDemo ? ' in this preview browser' : ''}.
     </p>
@@ -54,7 +55,7 @@ export function PledgeForm({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
           <h3 className="secondary">Thank you{firstName ? `, ${firstName}` : ''}.</h3>
           <p>Your pledge is recorded. The next time you hear a comparison, you know what to say instead.</p>
           {optIn && <p>{sent ? `We have sent a confirmation link to ${email}.` : `Our news will come to ${email}.`}</p>}
-          <p><Link className="text-link" to="/share-your-story">Share your own story <span className="arrow" aria-hidden="true">→</span></Link></p>
+          {after ?? <p><Link className="text-link" to="/share-your-story">Share your own story <span className="arrow" aria-hidden="true">→</span></Link></p>}
         </div>
         {countLine}
       </div>

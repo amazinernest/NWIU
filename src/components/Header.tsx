@@ -115,7 +115,7 @@ function MobileMenu({ open, onClose, returnFocus }: { open: boolean; onClose: ()
         </button>
       </div>
       <nav className="mnav__body wrap" aria-label="Main">
-        <Link to="/campaigns/pledge" className="btn btn--primary mnav__cta" onClick={onClose}>Join the Movement</Link>
+        <Link to="/stand-with-us" className="btn btn--primary mnav__cta" onClick={onClose}>Join the Movement</Link>
         <div className="mnav__groups">
           {navGroups.map((g) => (
             <section key={g.label} className="mnav__group" aria-label={g.label}>
@@ -141,7 +141,7 @@ export function Header() {
       <div className="header__inner wrap">
         <Logo />
         <DesktopNav />
-        <Link to="/campaigns/pledge" className="btn btn--primary header__cta">Join the Movement</Link>
+        <Link to="/stand-with-us" className="btn btn--primary header__cta">Join the Movement</Link>
         <button ref={burger} type="button" className="burger" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
           <span>Menu</span>
           <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 2h22M0 8h22M0 14h14" stroke="currentColor" strokeWidth="2" /></svg>
