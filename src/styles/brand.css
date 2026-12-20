@@ -227,7 +227,7 @@
 @media (min-width: 900px) { .sws-body { grid-template-columns: 1fr 1fr; align-items: start; } }
 .sws-declaration { background: var(--butter, #fff7d6); border-left: 6px solid var(--red); border-radius: 16px; padding: clamp(24px, 4vw, 40px); }
 .sws-declaration__list { margin: 20px 0 0; padding-left: 1.4em; display: grid; gap: 14px; }
-.sws-declaration__list li { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); color: var(--navy); line-height: 1.35; }
+.sws-declaration__list li { font-family: var(--font-body); font-weight: 700; font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); color: var(--navy); line-height: 1.35; }
 .sws-declaration__list li::marker { color: var(--red); font-weight: 800; }
 .sws-form { display: grid; gap: var(--s-4, 24px); }
 .sws-form .pledge { background: #fff; border: 1px solid rgba(11,42,107,.15); border-radius: 16px; padding: clamp(20px, 3vw, 32px); }
