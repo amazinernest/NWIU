@@ -181,3 +181,5 @@
 .ov-tag--support, .ov-tag--removal { background: #fde8eb; color: var(--red); }
 .ov-tag--mentor, .ov-tag--partner { background: var(--butter, #fff7d6); }
 .ov-tips { margin-top: 24px; }
+.adm__brand .adm__badge { color: var(--navy); font-family: var(--font-display); font-weight: 800; font-size: .72rem; }
+.adm__brand .adm__brandtext { color: #fff; font-family: var(--font-body); text-transform: none; font-weight: 700; font-size: 1rem; }
