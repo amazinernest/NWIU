@@ -136,7 +136,7 @@ async function handle(req: Request): Promise<Response> {
   if (type !== 'unsubscribe' && Date.now() - Number(body.startedAt ?? 0) < 2500) return bad('That was very quick. Please check your answers and send again.');
   if (type !== 'unsubscribe' && !(await turnstileOk(body.turnstileToken, req))) return bad('Please complete the spam check and try again.');
   const ipHash = await hashIp(req);
-  if (await rateLimited(ipHash, type)) return json({ error: 'Too many submissions from this connection. Please try again in an hour.' }, 429);
+  if (await rateLimited(ipHash, type, type === 'pledge' ? 60 : 5)) return json({ error: 'Too many submissions from this connection. Please try again in an hour.' }, 429);
 
   if (type === 'story') {
     const fe: Record<string, string> = {};
@@ -183,11 +183,27 @@ async function handle(req: Request): Promise<Response> {
   }
 
   if (type === 'pledge') {
-    const optIn = truthy(body.emailOptIn);
-    if (optIn && !emailOk(body.email)) return bad('Please check the form.', { email: 'Enter a valid email address.' });
-    const { error } = await db.from('pledges').insert({ first_name: str(body.firstName, 80) || null, country: str(body.country, 60) || null, email_opt_in: optIn, email: optIn ? String(body.email).trim() : null, ip_hash: ipHash });
+    if (!truthy(body.declare)) return bad('Please check the form.', { declare: 'Tick the box to confirm your declaration of support.' });
+    const name = str(body.name ?? body.firstName, 120).slice(0, 120);
+    const email = str(body.email, 254).toLowerCase();
+    if (email && !emailOk(email)) return bad('Please check the form.', { email: 'Enter a valid email address, or leave it blank.' });
+    const newsOptIn = truthy(body.newsOptIn ?? body.emailOptIn) && !!email;
+    const participation = ['individual', 'organisation', 'school', 'community'].includes(String(body.participation)) ? String(body.participation) : 'individual';
+    const orgName = participation === 'individual' ? null : (str(body.orgName, 150).slice(0, 150) || null);
+    const showName = truthy(body.showName) && !!name;
+    const { error } = await db.from('pledges').insert({
+      first_name: name || null, country: str(body.country, 60).slice(0, 60) || null, email: email || null, email_opt_in: newsOptIn,
+      participation, org_name: orgName, show_name: showName, ip_hash: ipHash,
+    });
+    if (error?.code === '23505') return json({ error: 'This email address has already been used to make the declaration. Thank you for standing with us.' }, 409);
     if (error) return json({ error: 'Your pledge could not be recorded. Please try again.' }, 500);
-    const confirmEmailSent = optIn ? await subscribe(String(body.email), 'Opted in when taking the pledge') : false;
+    let confirmEmailSent = false;
+    if (email && Deno.env.get('RESEND_API_KEY')) {
+      await sendMail(email, 'Thank you for standing with No Woman Is Ugly',
+        `Thank you${name ? ', ' + name : ''}, for standing with us.\n\nYour declaration of support has been recorded. You have joined people across different countries, cultures and backgrounds who believe that women and girls deserve dignity, respect and acceptance.\n\nStop calling women ugly. Start showing respect.\n\nInvite others to stand with us: ${SITE}/stand-with-us\n\nOne voice. One commitment. One movement.\nNo Woman Is Ugly Movement\nCompliment, Don't Compare.`);
+      confirmEmailSent = true;
+    }
+    if (newsOptIn) await subscribe(email, 'Asked for news when making the Global Declaration of Support');
     const { data: count } = await db.rpc('pledge_count');
     return json({ count, confirmEmailSent });
   }

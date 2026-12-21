@@ -121,4 +121,22 @@ export const compliments: { instead: string; try: string; why: string }[] = [
 ];
 
 export const pledgeText =
-  'I pledge to speak about women and girls with respect, challenge appearance-based stereotypes and celebrate individuality without comparison.';
+  'I stand against appearance-based insults and the use of the word ugly to demean women and girls. I support a world where every woman and girl is valued, respected and treated with dignity, regardless of her physical appearance.';
+
+/** Ready-made message supporters can forward after making the declaration. */
+export const pledgeShareMessage = `I HAVE TAKEN A STAND!
+
+I stand with the NO WOMAN IS UGLY MOVEMENT.
+
+I believe no woman or girl should be insulted, humiliated or degraded because of her physical appearance.
+
+Beauty should never become a weapon for judging another human being.
+
+I invite you to join this global declaration. Scan the QR code or visit:
+https://www.nowomanisugly.org/stand-with-us
+
+Make your voice count.
+
+STOP CALLING WOMEN UGLY. START SHOWING RESPECT.
+
+#NoWomanIsUgly #IStandWithNWIU #ComplimentDontCompare #RespectWomen`;

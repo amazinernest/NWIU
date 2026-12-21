@@ -229,8 +229,8 @@ function Compare() {
         <h2 id="compare-title" className="compare__title display">Compliment,<br />Don’t Compare.</h2>
         <div className="compare__switch"><ComplimentSwitch /></div>
         <div className="compare__pledge">
-          <h3 className="compare__pledge-h">Make the pledge</h3>
-          <PledgeForm tone="dark" />
+          <h3 className="compare__pledge-h">I stand with No Woman Is Ugly</h3>
+          <PledgeForm tone="dark" variant="short" />
         </div>
       </div>
     </section>

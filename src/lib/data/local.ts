@@ -50,6 +50,15 @@ export const localService: DataService = {
   async releases() { await wait(120); return db.releases.filter((r) => r.status === 'published'); },
   async settings() { return db.settings; },
   async pledgeCount() { return db.pledges.length; },
+  async pledgeStats() {
+    const countries = new Set(db.pledges.map((p) => p.country?.trim().toLowerCase()).filter(Boolean)).size;
+    const organisations = db.pledges.filter((p) => p.participation && p.participation !== 'individual').length;
+    return { total: db.pledges.length, countries, organisations };
+  },
+  async publicSupporters(limit = 60) {
+    return db.pledges.filter((p) => p.showName && !p.hidden && p.firstName).slice(0, limit)
+      .map((p) => ({ name: p.firstName!, country: p.country, participation: p.participation ?? 'individual', orgName: p.participation !== 'individual' ? p.orgName : undefined, createdAt: p.createdAt }));
+  },
 
   async submitStory(input, guard) {
     const g = guardCheck(guard); if (g === 'drop') return ok(undefined); if (g) return g;
@@ -72,8 +81,13 @@ export const localService: DataService = {
   async submitPledge(data, guard) {
     const g = guardCheck(guard); if (g === 'drop') return ok({ count: db.pledges.length }); if (g) return g;
     await wait();
-    db.pledges.unshift({ id: id(), firstName: data.firstName?.trim() || undefined, country: data.country?.trim() || undefined, emailOptIn: data.emailOptIn, email: data.emailOptIn ? data.email?.trim() : undefined, createdAt: now() });
-    if (data.emailOptIn && data.email && isEmail(data.email) && !db.subscribers.some((s) => s.email === data.email)) {
+    if (!data.declare) return { ok: false, error: 'Please check the form.', fieldErrors: { declare: 'Tick the box to confirm your declaration of support.' } };
+    const email = data.email?.trim().toLowerCase() || undefined;
+    if (email && db.pledges.some((p) => p.email === email)) return { ok: false, error: 'This email address has already been used to make the declaration. Thank you for standing with us.' };
+    const name = data.name?.trim() || undefined;
+    db.pledges.unshift({ id: id(), firstName: name, country: data.country?.trim() || undefined, emailOptIn: data.newsOptIn && !!email, email,
+      participation: data.participation, orgName: data.participation !== 'individual' ? data.orgName?.trim() || undefined : undefined, showName: data.showName && !!name, hidden: false, createdAt: now() });
+    if (data.newsOptIn && data.email && isEmail(data.email) && !db.subscribers.some((s) => s.email === data.email)) {
       db.subscribers.unshift({ id: id(), email: data.email.trim(), consentText: 'Opted in when taking the pledge', status: 'subscribed', createdAt: now() });
     }
     persist(); return ok({ count: db.pledges.length });

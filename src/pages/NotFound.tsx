@@ -16,7 +16,7 @@ export function NotFound() {
           {[
             ['/', 'Homepage', 'Start again from the beginning'],
             ['/beautiful-faces', 'Beautiful Faces', 'Stories from women, approved by the women who wrote them'],
-            ['/campaigns/pledge', 'Take the Pledge', 'Compliment, don’t compare'],
+            ['/stand-with-us', 'Take the Pledge', 'Compliment, don’t compare'],
             ['/contact', 'Contact', 'Tell us which link brought you here'],
           ].map(([to, t, d]) => (
             <li key={to}><Link to={to} className="ledger__row"><span className="ledger__term">{t}</span><span className="ledger__desc">{d}</span><span className="ledger__arrow" aria-hidden="true">→</span></Link></li>

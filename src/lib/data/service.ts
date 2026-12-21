@@ -1,5 +1,5 @@
 import type {
-  AdminUser, Article, MediaFile, CollectionName, Collections, EnquiryKind, EventItem, MusicRelease, Resource,
+  AdminUser, Article, PledgeInput, PledgeStats, PublicSupporter, MediaFile, CollectionName, Collections, EnquiryKind, EventItem, MusicRelease, Resource,
   Result, Role, SiteSettings, SpamGuard, Story, StoryInput, SiteStats, TrackKind, TeamMember, AuditEntry, PublicStats } from './types';
 
 export interface PublicApi {
@@ -18,10 +18,14 @@ export interface PublicApi {
   settings(): Promise<SiteSettings>;
   /** Count of stored, validated pledges. Null when the backend cannot say. */
   pledgeCount(): Promise<number | null>;
+  /** Total declarations, countries and organisations. Null when the backend cannot say. */
+  pledgeStats(): Promise<PledgeStats | null>;
+  /** Names of supporters who agreed to be shown publicly, newest first. */
+  publicSupporters(limit?: number): Promise<PublicSupporter[]>;
 
   submitStory(input: StoryInput, guard: SpamGuard): Promise<Result>;
   submitEnquiry(kind: EnquiryKind, data: { name: string; email: string; fields: Record<string, string> }, guard: SpamGuard): Promise<Result>;
-  submitPledge(data: { firstName?: string; country?: string; email?: string; emailOptIn: boolean }, guard: SpamGuard): Promise<Result<{ count: number | null; confirmEmailSent?: boolean }>>;
+  submitPledge(data: PledgeInput, guard: SpamGuard): Promise<Result<{ count: number | null; confirmEmailSent?: boolean }>>;
   /** confirmEmailSent: false means the address was subscribed straight away (no email service yet). */
   subscribe(email: string, consentText: string, guard: SpamGuard): Promise<Result<{ confirmEmailSent?: boolean }>>;
   unsubscribe(email: string): Promise<Result>;

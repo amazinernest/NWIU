@@ -30,7 +30,7 @@ export function Privacy() {
       <h2>What we collect and why</h2>
       <ul>
         <li><strong>Stories:</strong> display name, email address, optional country, your story, optional photograph and your permissions. Used to review and, with your permission, publish your story. Your email is used only to contact you about it.</li>
-        <li><strong>Pledges:</strong> the date, and your first name and country if you give them. Used to count genuine pledges. Never published.</li>
+        <li><strong>Pledges (the Global Declaration of Support):</strong> the date, how you are taking part, and your name, country, organisation and email if you give them. Used to count genuine declarations and show the public totals (total declarations, countries and organisations). Your name, country and organisation are shown publicly only if you tick the box giving permission, and only if you are 18 or over. Your email is never shown. It is used for a confirmation and to stop the same email being counted twice, and you are added to our mailing list only if you ask for news. You can ask us to remove your declaration or your name at any time.</li>
         <li><strong>Newsletter:</strong> your email address and the wording you agreed to. Used to send the newsletter after you confirm.</li>
         <li><strong>Registrations and enquiries</strong> (volunteers, ambassadors, partners, schools, contact): the details you enter. Used to reply and to organise the activity you asked about.</li>
         <li><strong>Donations</strong> (when open): amount, frequency and a payment reference from our payment provider. We never receive or store card details.</li>

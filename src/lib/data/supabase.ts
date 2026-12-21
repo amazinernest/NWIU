@@ -6,7 +6,7 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DataService } from './service';
-import type { AdminUser, AuditEntry, CollectionName, MediaFile, PublicStats, Result, SiteSettings, SiteStats, TeamMember } from './types';
+import type { AdminUser, AuditEntry, CollectionName, MediaFile, PledgeStats, PublicStats, PublicSupporter, Result, SiteSettings, SiteStats, TeamMember } from './types';
 
 // Invite and password-reset links arrive as /admin#access_token=...&type=invite|recovery.
 // Read the type before the Supabase client consumes and clears the hash.
@@ -136,6 +136,14 @@ export function createSupabaseService(url: string, anonKey: string): DataService
       const { data } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
       const fallback: SiteSettings = { convenerPublished: false, convenerBio: '', convenerMessage: '', musicPublished: false, donationsLive: false };
       return data ? { ...fallback, ...mapKeys<SiteSettings>(data, toCamel) } : fallback;
+    },
+    async pledgeStats() {
+      const { data, error } = await sb.rpc('pledge_stats');
+      return error || !data ? null : (data as PledgeStats);
+    },
+    async publicSupporters(limit = 60) {
+      const { data, error } = await sb.rpc('public_supporters', { n: limit });
+      return error || !data ? [] : camel<PublicSupporter>(data as Record<string, unknown>[]);
     },
     async pledgeCount() {
       const { data, error } = await sb.rpc('pledge_count');

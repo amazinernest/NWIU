@@ -122,14 +122,36 @@ export interface Enquiry {
   createdAt: string;
 }
 
+export type Participation = 'individual' | 'organisation' | 'school' | 'community';
+
 export interface Pledge {
   id: string;
+  /** Full name (the column kept its old name). */
   firstName?: string;
   country?: string;
+  /** Asked for NWIU news. */
   emailOptIn: boolean;
   email?: string;
+  participation?: Participation;
+  orgName?: string;
+  showName?: boolean;
+  hidden?: boolean;
   createdAt: string;
 }
+
+export interface PledgeInput {
+  name?: string;
+  country?: string;
+  email?: string;
+  newsOptIn: boolean;
+  participation: Participation;
+  orgName?: string;
+  showName: boolean;
+  declare: boolean;
+}
+
+export interface PledgeStats { total: number; countries: number; organisations: number }
+export interface PublicSupporter { name: string; country?: string; participation: Participation; orgName?: string; createdAt: string }
 
 export interface Subscriber {
   id: string;
