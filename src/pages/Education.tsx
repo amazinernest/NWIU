@@ -27,6 +27,16 @@ export function Education() {
         </nav>
       </PageHeader>
       <section aria-label="Classroom"><div className="wrap"><Photo slot="classroom" sizes="100vw" /></div></section>
+      <section className="section--tight" aria-labelledby="feature-h" style={{ paddingTop: 'clamp(2rem, 1rem + 3vw, 4rem)' }}>
+        <div className="wrap">
+          <Link to="/education/hidden-impact" className="hi-feature">
+            <span className="hi-feature__tag">Featured research</span>
+            <span id="feature-h" className="hi-feature__title">The Hidden Impact of Appearance-Based Stereotypes and Body Shaming</span>
+            <span className="hi-feature__text">What the research says about women and girls, the consequences we do not always see, and what everyone can do about it.</span>
+            <span className="hi-feature__go">Read the feature <span aria-hidden="true">→</span></span>
+          </Link>
+        </div>
+      </section>
       <section className="section" aria-labelledby="status-title">
         <div className="wrap split">
           <h2 id="status-title" className="statement statement--xl">Where the programme is now</h2>

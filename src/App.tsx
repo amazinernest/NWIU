@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import { About, VisionMission, Convener } from './pages/Movement';
 import { Campaigns, Pledge } from './pages/Campaigns';
 import { StandWithUs } from './pages/StandWithUs';
+import { HiddenImpact } from './pages/HiddenImpact';
 import { BeautifulFaces, StoryPage } from './pages/Faces';
 import { ShareStory, StoryGuidelines } from './pages/ShareStory';
 import { Education, SchoolPartnerships, Resources } from './pages/Education';
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="share-your-story/guidelines" element={<StoryGuidelines />} />
         <Route path="education" element={<Education />} />
         <Route path="education/school-partnerships" element={<SchoolPartnerships />} />
+        <Route path="education/hidden-impact" element={<HiddenImpact />} />
         <Route path="resources" element={<Resources />} />
         <Route path="fit-and-wellness" element={<Fitness />} />
         <Route path="get-involved" element={<GetInvolved />} />

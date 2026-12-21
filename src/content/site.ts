@@ -32,6 +32,7 @@ export const navGroups: NavGroup[] = [
     { label: 'Campaigns', to: '/campaigns', note: 'Compliment, Don’t Compare and more' },
     { label: 'Beautiful Faces', to: '/beautiful-faces', note: 'Real stories from real women' },
     { label: 'Education', to: '/education', note: 'Schools, teachers and parents' },
+    { label: 'The Hidden Impact', to: '/education/hidden-impact', note: 'Research on body shaming and its effects' },
     { label: 'Fit & Wellness', to: '/fit-and-wellness', note: 'Move, celebrate and connect' },
     { label: 'Resources', to: '/resources', note: 'Guides and lesson plans' },
   ] },
