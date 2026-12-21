@@ -404,3 +404,10 @@
 .rrt-actions { margin-top: 8px; }
 .rrt-form { scroll-margin-top: 90px; }
 .rrt-form .major { font-size: clamp(1.7rem, 1.1rem + 2vw, 2.5rem); margin-top: 0; }
+.rrt-gallery-band { padding-bottom: 0; }
+.rrt-gallery__title { font-family: var(--font-display); font-weight: 800; color: var(--navy); font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem); line-height: 1.1; margin: 0 0 24px; text-align: center; }
+.rrt-gallery__title span { color: var(--red); }
+.rrt-gallery { list-style: none; padding: 0; margin: 0; columns: 3 260px; column-gap: 14px; }
+.rrt-gallery li { break-inside: avoid; margin-bottom: 14px; }
+.rrt-gallery img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 6px 18px rgba(11,42,107,.12); background: var(--mist, #eef3fb); }
+.rrt-gallery li:nth-child(3n+1) img { outline: 4px solid var(--yellow); outline-offset: -4px; }

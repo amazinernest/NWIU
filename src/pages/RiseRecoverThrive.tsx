@@ -32,6 +32,21 @@ const safeguards = [
   'Monitoring whether support is helping beneficiaries achieve their goals.',
 ];
 
+const gallery: { src: string; alt: string; w: number; h: number }[] = [
+  { src: 'women-04', alt: 'A large group of women of different ages and backgrounds smiling together outdoors', w: 720, h: 462 },
+  { src: 'women-01', alt: 'Illustration of rows of women from many backgrounds holding hands', w: 720, h: 720 },
+  { src: 'women-10', alt: 'Five women of different ages and ethnicities laughing together', w: 720, h: 732 },
+  { src: 'women-03', alt: 'Women of different nations standing hand in hand in front of flags', w: 715, h: 482 },
+  { src: 'women-05', alt: 'Illustration of women holding raised hands in front of a globe', w: 703, h: 720 },
+  { src: 'women-12', alt: 'Women of different ages and backgrounds smiling arm in arm outdoors', w: 705, h: 478 },
+  { src: 'women-08', alt: 'Seven young and older women, one wearing a hijab, posing together on a blue background', w: 720, h: 902 },
+  { src: 'women-11', alt: 'Women and men in traditional dress from Africa and Asia standing together', w: 720, h: 481 },
+  { src: 'women-07', alt: 'Illustration of women of many backgrounds holding hands in a circle', w: 706, h: 711 },
+  { src: 'women-09', alt: 'Five smiling women of different ages and ethnicities embracing on a pink background', w: 665, h: 475 },
+  { src: 'women-02', alt: 'Friends of different cultures in traditional clothing smiling against a brick wall', w: 720, h: 478 },
+  { src: 'women-06', alt: 'A diverse group of people of different ages and ethnicities standing together', w: 686, h: 323 },
+];
+
 export function RiseRecoverThrive() {
   return (
     <>
@@ -52,6 +67,17 @@ export function RiseRecoverThrive() {
             <Link to="/get-involved/partner" className="btn btn--light">Become a partner</Link>
             <a href="#mentor" className="btn btn--light">Volunteer as a mentor</a>
           </div>
+        </div>
+      </section>
+
+      <section className="section rrt-gallery-band" aria-labelledby="gallery-h">
+        <div className="wrap">
+          <h2 id="gallery-h" className="rrt-gallery__title">Every woman. Every girl. <span>Every country.</span></h2>
+          <ul className="rrt-gallery" role="list">
+            {gallery.map((g) => (
+              <li key={g.src}><img src={`/photos/rrt/${g.src}.webp`} alt={g.alt} width={g.w} height={g.h} loading="lazy" decoding="async" /></li>
+            ))}
+          </ul>
         </div>
       </section>
 
