@@ -16,23 +16,47 @@ import { StatsSection } from './Stats';
 import { ActivitySection } from './Activity';
 import '../../styles/admin.css';
 
-type Item = { to: string; label: string; need: Area };
-const nav: Item[] = [
-  { to: 'statistics', label: 'Statistics', need: 'statistics' },
-  { to: 'stories', label: 'Stories', need: 'storySubmissions' },
-  { to: 'enquiries', label: 'Applications and enquiries', need: 'enquiries' },
-  { to: 'articles', label: 'News articles', need: 'articles' },
-  { to: 'events', label: 'Events', need: 'events' },
-  { to: 'resources', label: 'Education resources', need: 'resources' },
-  { to: 'music', label: 'Music releases', need: 'releases' },
-  { to: 'media', label: 'Media library', need: 'media' },
-  { to: 'pledges', label: 'Pledges', need: 'pledges' },
-  { to: 'subscribers', label: 'Newsletter subscribers', need: 'subscribers' },
-  { to: 'donations', label: 'Donations', need: 'donations' },
-  { to: 'site', label: 'Site content', need: 'settings' },
-  { to: 'admins', label: 'Team', need: 'admins' },
-  { to: 'activity', label: 'Activity', need: 'admins' },
+type Item = { to: string; label: string; need: Area; icon: string; badge?: 'stories' | 'enquiries' };
+const groups: { title: string; items: Item[] }[] = [
+  { title: 'Inbox', items: [
+    { to: 'enquiries', label: 'Forms and applications', need: 'enquiries', icon: '✉', badge: 'enquiries' },
+    { to: 'stories', label: 'Story submissions', need: 'storySubmissions', icon: '✍', badge: 'stories' },
+    { to: 'pledges', label: 'Pledges', need: 'pledges', icon: '✊' },
+    { to: 'subscribers', label: 'Newsletter subscribers', need: 'subscribers', icon: '📨' },
+    { to: 'donations', label: 'Donations', need: 'donations', icon: '♥' },
+  ] },
+  { title: 'Publish', items: [
+    { to: 'articles', label: 'News articles', need: 'articles', icon: '📰' },
+    { to: 'events', label: 'Events', need: 'events', icon: '📅' },
+    { to: 'music', label: 'Music', need: 'releases', icon: '♪' },
+    { to: 'resources', label: 'Education resources', need: 'resources', icon: '📘' },
+    { to: 'media', label: 'Media library', need: 'media', icon: '🖼' },
+    { to: 'site', label: 'Site content', need: 'settings', icon: '⚙' },
+  ] },
+  { title: 'Insights and team', items: [
+    { to: 'statistics', label: 'Statistics', need: 'statistics', icon: '📊' },
+    { to: 'admins', label: 'Team', need: 'admins', icon: '👥' },
+    { to: 'activity', label: 'Activity', need: 'admins', icon: '🕘' },
+  ] },
 ];
+
+/** Small red counts beside Inbox items that need attention. */
+function useBadges(user: AdminUser | null | undefined) {
+  const [b, setB] = useState<{ stories?: number; enquiries?: number }>({});
+  useEffect(() => {
+    if (!user) return;
+    const load = async () => {
+      const next: { stories?: number; enquiries?: number } = {};
+      if (can(user, 'storySubmissions', 'read')) next.stories = (await data.admin.list('storySubmissions')).filter((s) => s.status === 'pending').length;
+      if (can(user, 'enquiries', 'read')) next.enquiries = (await data.admin.list('enquiries')).filter((s) => s.status === 'new').length;
+      setB(next);
+    };
+    load().catch(() => undefined);
+    const t = setInterval(() => load().catch(() => undefined), 120000);
+    return () => clearInterval(t);
+  }, [user]);
+  return b;
+}
 
 function SignIn({ onIn }: { onIn: (u: AdminUser) => void }) {
   const [email, setEmail] = useState('');
@@ -126,25 +150,47 @@ function SetPassword({ step, onDone }: { step: 'invite' | 'recovery'; onDone: ()
 export default function Admin() {
   const [user, setUser] = useState<AdminUser | null | undefined>(undefined);
   const [step, setStep] = useState(data.admin.pendingPasswordStep());
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { data.admin.currentUser().then(setUser).catch(() => setUser(null)); }, []);
+  const badges = useBadges(user);
   if (user === undefined) return <p className="loading wrap" role="status">Checking your session…</p>;
   if (step) return <><Seo title="Choose a password" noindex /><SetPassword step={step} onDone={() => { setStep(null); data.admin.currentUser().then(setUser); }} /></>;
   if (!user) return <><Seo title="Administrator sign-in" noindex /><SignIn onIn={setUser} /></>;
-  const items = nav.filter((n) => can(user, n.need, 'read'));
+  const visible = groups.map((g) => ({ ...g, items: g.items.filter((n) => can(user, n.need, 'read')) })).filter((g) => g.items.length);
   return (
     <div className="adm">
       <Seo title="Dashboard" noindex />
       <a href="#adm-main" className="skip-link">Skip to content</a>
       <aside className="adm__side on-dark">
-        <Link to="/admin" className="adm__brand">No Woman Is Ugly<span>Dashboard</span></Link>
-        <nav aria-label="Dashboard">
+        <div className="adm__top">
+          <Link to="/admin" className="adm__brand"><span className="adm__badge" aria-hidden="true">NWIU</span><span className="adm__brandtext">No Woman Is Ugly<span>Dashboard</span></span></Link>
+          <button type="button" className="adm__menu" aria-expanded={menuOpen} aria-controls="adm-nav" onClick={() => setMenuOpen((o) => !o)}>{menuOpen ? 'Close' : 'Menu'}</button>
+        </div>
+        <nav aria-label="Dashboard" id="adm-nav" className={`adm__nav${menuOpen ? ' is-open' : ''}`} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenuOpen(false); }}>
           <ul>
-            <li><NavLink end to="/admin">Overview</NavLink></li>
-            {items.map((n) => <li key={n.to}><NavLink to={`/admin/${n.to}`}>{n.label}</NavLink></li>)}
+            <li><NavLink end to="/admin"><span className="adm__ico" aria-hidden="true">🏠</span>Overview</NavLink></li>
           </ul>
+          {visible.map((g) => (
+            <div key={g.title} className="adm__group">
+              <p className="adm__gtitle">{g.title}</p>
+              <ul>
+                {g.items.map((n) => {
+                  const count = n.badge ? badges[n.badge] : 0;
+                  return (
+                    <li key={n.to}>
+                      <NavLink to={`/admin/${n.to}`}>
+                        <span className="adm__ico" aria-hidden="true">{n.icon}</span>{n.label}
+                        {count ? <span className="adm__count" aria-label={`${count} new`}>{count}</span> : null}
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
         <div className="adm__who">
-          <p>{user.name}<span>{user.role}{isDemo ? ' (preview)' : ''}</span></p>
+          <p className="adm__me"><span className="adm__avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span><span>{user.name}<span>{user.isSuper ? 'Super admin' : user.role}{isDemo ? ' (preview)' : ''}</span></span></p>
           <button type="button" className="btn btn--ghost-light btn--small" onClick={async () => { await data.admin.signOut(); setUser(null); }}>Sign out</button>
           {isDemo && <button type="button" className="adm__reset" onClick={() => { resetDemoData(); location.reload(); }}>Reset preview data</button>}
           <Link to="/" className="adm__site">View website</Link>

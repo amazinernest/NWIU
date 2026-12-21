@@ -111,7 +111,7 @@ export interface SiteSettings {
   showPublicStats?: boolean;
 }
 
-export type EnquiryKind = 'volunteer' | 'ambassador' | 'partner' | 'school' | 'contact' | 'removal' | 'fitness';
+export type EnquiryKind = 'volunteer' | 'ambassador' | 'partner' | 'school' | 'contact' | 'removal' | 'fitness' | 'support' | 'mentor';
 export interface Enquiry {
   id: string;
   kind: EnquiryKind;

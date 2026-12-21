@@ -21,6 +21,7 @@ export const values = [
 ];
 
 export const involvement = [
+  { title: 'Rise, Recover & Thrive', to: '/get-involved/rise-recover-thrive', text: 'Our support programme for women and girls affected by appearance-based bullying. Donate, apply, partner or mentor.' },
   { title: 'Become a Volunteer', to: '/get-involved/volunteer', text: 'Help at events, in schools or online. Tell us the hours you have and the skills you would like to use.' },
   { title: 'Become an Ambassador', to: '/get-involved/ambassador', text: 'Carry the message in your school, workplace, faith community or city, with our materials and support.' },
   { title: 'Become a Partner', to: '/get-involved/partner', text: 'Organisations, schools, brands and media who want to work with us on campaigns or programmes.' },

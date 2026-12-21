@@ -11,6 +11,16 @@ export function GetInvolved() {
     <>
       <Seo title="Get Involved" description="Volunteer, become an ambassador or partner, bring the programme to your school, share your story or support the No Woman Is Ugly Movement." />
       <PageHeader title="There is a place for you in this movement." standfirst="Choose the way that fits the time and skills you have. Every route leads to a short form; a person reads every one." />
+      <section className="section--tight" aria-labelledby="rrt-feature">
+        <div className="wrap">
+          <Link to="/get-involved/rise-recover-thrive" className="hi-feature">
+            <span className="hi-feature__tag">Flagship programme</span>
+            <span id="rrt-feature" className="hi-feature__title">Rise, Recover &amp; Thrive</span>
+            <span className="hi-feature__text">Helping women and girls recover from appearance-based bullying, rebuild their confidence and pursue the future they deserve. Donate, apply for support, partner with us or volunteer as a mentor.</span>
+            <span className="hi-feature__go">See the programme <span aria-hidden="true">→</span></span>
+          </Link>
+        </div>
+      </section>
       <section className="section--tight">
         <div className="wrap involved__grid">
           <Photo slot="involved" sizes="(min-width: 1024px) 34vw, 100vw" />

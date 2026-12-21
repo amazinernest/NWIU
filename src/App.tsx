@@ -9,6 +9,7 @@ import { About, VisionMission, Convener } from './pages/Movement';
 import { Campaigns, Pledge } from './pages/Campaigns';
 import { StandWithUs } from './pages/StandWithUs';
 import { HiddenImpact } from './pages/HiddenImpact';
+import { RiseRecoverThrive } from './pages/RiseRecoverThrive';
 import { BeautifulFaces, StoryPage } from './pages/Faces';
 import { ShareStory, StoryGuidelines } from './pages/ShareStory';
 import { Education, SchoolPartnerships, Resources } from './pages/Education';
@@ -73,6 +74,7 @@ export default function App() {
         <Route path="get-involved/volunteer" element={<Volunteer />} />
         <Route path="get-involved/ambassador" element={<Ambassador />} />
         <Route path="get-involved/partner" element={<Partner />} />
+        <Route path="get-involved/rise-recover-thrive" element={<RiseRecoverThrive />} />
         <Route path="music" element={<Music />} />
         <Route path="events" element={<Events />} />
         <Route path="events/:slug" element={<EventPage />} />

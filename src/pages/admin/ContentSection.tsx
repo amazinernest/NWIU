@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { data, can, type AdminUser, type CollectionName } from '../../lib/data';
 import { slugify } from '../../lib/validation';
 import { AdminHeader, Empty, when } from './shared';
@@ -80,7 +81,13 @@ export function ContentSection({ user, config }: { user: AdminUser; config: Conf
   const [msg, setMsg] = useState('');
   const write = can(user, config.name, 'write');
   const load = async () => setRows((await data.admin.list(config.name)) as unknown as Rec[]);
-  useEffect(() => { load(); setEditing(null); setMsg(''); }, [config.name]);
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    load(); setMsg('');
+    // ?new=1 (from the Overview quick actions) opens a blank editor straight away.
+    if (params.get('new') && write) { setEditing({ ...config.blank, id: '', createdAt: '' } as Rec); setParams({}, { replace: true }); }
+    else setEditing(null);
+  }, [config.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function setStatus(r: Rec, status: 'draft' | 'published') {
     const patch: Record<string, unknown> = { status };

@@ -43,6 +43,7 @@ export const navGroups: NavGroup[] = [
   ] },
   { label: 'Get Involved', items: [
     { label: 'Stand With Us', to: '/stand-with-us', note: 'Add your name to the public pledge' },
+    { label: 'Rise, Recover & Thrive', to: '/get-involved/rise-recover-thrive', note: 'Support for women and girls affected' },
     { label: 'Ways to Get Involved', to: '/get-involved', note: 'Find your place in the movement' },
     { label: 'Volunteer', to: '/get-involved/volunteer', note: 'Give your time and skills' },
     { label: 'Become an Ambassador', to: '/get-involved/ambassador', note: 'Carry the message where you are' },

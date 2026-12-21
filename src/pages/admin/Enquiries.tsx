@@ -3,7 +3,7 @@ import { data, can, type AdminUser, type Enquiry, type EnquiryKind } from '../..
 import { AdminHeader, Empty, ExportButton, when } from './shared';
 
 const kinds: { k: EnquiryKind | 'all'; label: string }[] = [
-  { k: 'all', label: 'All' }, { k: 'volunteer', label: 'Volunteers' }, { k: 'ambassador', label: 'Ambassadors' }, { k: 'school', label: 'Schools' }, { k: 'fitness', label: 'Fit & Wellness' },
+  { k: 'all', label: 'All' }, { k: 'support', label: 'Support applications' }, { k: 'mentor', label: 'Mentors' }, { k: 'volunteer', label: 'Volunteers' }, { k: 'ambassador', label: 'Ambassadors' }, { k: 'school', label: 'Schools' }, { k: 'fitness', label: 'Fit & Wellness' },
   { k: 'partner', label: 'Partners' }, { k: 'contact', label: 'Messages' }, { k: 'removal', label: 'Removal requests' },
 ];
 
@@ -18,7 +18,7 @@ export function Enquiries({ user }: { user: AdminUser }) {
   const shown = rows.filter((r) => k === 'all' || r.kind === k);
   return (
     <>
-      <AdminHeader title="Applications and enquiries" intro="Volunteer and ambassador applications, school and partnership requests, messages and removal requests. Removal requests must be completed within 30 days.">
+      <AdminHeader title="Applications and enquiries" intro="Rise, Recover & Thrive support applications, mentors, volunteers, ambassadors, school and partnership requests, messages and removal requests. Support applications contain personal stories: keep them confidential. Removal requests must be completed within 30 days.">
         <ExportButton rows={shown.map((r) => ({ kind: r.kind, name: r.name, email: r.email, status: r.status, received: r.createdAt, ...r.fields }))} filename={`enquiries-${k}.csv`} allowed={write} />
       <p role="status" className="adm-msg">{msg}</p>
       </AdminHeader>
@@ -47,6 +47,7 @@ export function Enquiries({ user }: { user: AdminUser }) {
                 {open === r.id && (
                   <tr className="adm-detail"><td colSpan={5}>
                     <dl className="adm-facts">{Object.entries(r.fields).map(([q, a]) => <div key={q}><dt>{q}</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{a || 'Not given'}</dd></div>)}</dl>
+                    <p style={{ margin: '12px 0' }}><a className="btn btn--primary btn--small" href={`mailto:${r.email}?subject=${encodeURIComponent('No Woman Is Ugly Movement: your ' + (kinds.find((x) => x.k === r.kind)?.label ?? 'message').toLowerCase())}`}>Reply by email</a></p>
                     {write && <button className="btn btn--quiet btn--small" onClick={async () => { if (!confirm(`Delete the record for ${r.name}?`)) return; const res = await data.admin.remove('enquiries', r.id); setMsg(res.ok ? `Deleted. You can bring it back from Activity.` : res.error); load(); }}>Delete this record</button>}
                   </td></tr>
                 )}
