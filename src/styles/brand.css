@@ -279,3 +279,5 @@
 .sws-close__line--yellow { color: var(--yellow); }
 .sws-close__small { opacity: .85; font-weight: 600; }
 .sws-more { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; margin-top: 24px !important; }
+.sws-declaration .major { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.8rem); overflow-wrap: anywhere; }
+.sws-thanks h3 { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); line-height: 1.15; overflow-wrap: anywhere; }
