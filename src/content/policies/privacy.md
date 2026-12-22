@@ -14,23 +14,23 @@ Privacy contact: {email}
 
 We may collect the following information when people use our website or participate in our activities:
 
-\- Names and contact information.
+- Names and contact information.
 
-\- Email addresses and newsletter subscriptions.
+- Email addresses and newsletter subscriptions.
 
-\- Messages and enquiries submitted through our website.
+- Messages and enquiries submitted through our website.
 
-\- Campaign pledges and expressions of support.
+- Campaign pledges and expressions of support.
 
-\- Volunteer and partnership applications.
+- Volunteer and partnership applications.
 
-\- Event and programme registration information.
+- Event and programme registration information.
 
-\- Photographs, videos and testimonials submitted with permission.
+- Photographs, videos and testimonials submitted with permission.
 
-\- Donation and transaction records when donations are enabled.
+- Donation and transaction records when donations are enabled.
 
-\- Website technical information and cookie data.
+- Website technical information and cookie data.
 
 We will only collect information that is reasonably necessary for the relevant purpose.
 
@@ -38,25 +38,25 @@ We will only collect information that is reasonably necessary for the relevant p
 
 We use personal information to:
 
-\- Communicate with supporters and members of the public.
+- Communicate with supporters and members of the public.
 
-\- Provide information about NWIU campaigns and activities.
+- Provide information about NWIU campaigns and activities.
 
-\- Manage newsletter subscriptions.
+- Manage newsletter subscriptions.
 
-\- Organise workshops, educational programmes and events.
+- Organise workshops, educational programmes and events.
 
-\- Coordinate volunteers and partnerships.
+- Coordinate volunteers and partnerships.
 
-\- Respond to enquiries.
+- Respond to enquiries.
 
-\- Publish authorised campaign contributions and testimonials.
+- Publish authorised campaign contributions and testimonials.
 
-\- Administer donations and financial records.
+- Administer donations and financial records.
 
-\- Manage safeguarding concerns and protect participants.
+- Manage safeguarding concerns and protect participants.
 
-\- Improve our website and services.
+- Improve our website and services.
 
 ## 4. Lawful basis for processing
 
@@ -64,15 +64,15 @@ We will identify an appropriate lawful basis under applicable data protection la
 
 Depending on the activity, this may include:
 
-\- Consent.
+- Consent.
 
-\- Legitimate interests.
+- Legitimate interests.
 
-\- Legal obligations.
+- Legal obligations.
 
-\- Contractual necessity where applicable.
+- Contractual necessity where applicable.
 
-\- Vital interests in emergency safeguarding situations.
+- Vital interests in emergency safeguarding situations.
 
 Where we rely on consent, individuals may withdraw it, subject to the legal consequences of withdrawal.
 
@@ -82,17 +82,17 @@ NWIU recognises the additional protection required when dealing with children an
 
 Where our programmes involve individuals under 18:
 
-\- Appropriate parental or guardian permission will be obtained where required.
+- Appropriate parental or guardian permission will be obtained where required.
 
-\- Children will receive age-appropriate privacy information.
+- Children will receive age-appropriate privacy information.
 
-\- Their views and understanding will be respected.
+- Their views and understanding will be respected.
 
-\- We will avoid collecting unnecessary personal information.
+- We will avoid collecting unnecessary personal information.
 
-\- Identifiable photographs and stories will require appropriate authorisation.
+- Identifiable photographs and stories will require appropriate authorisation.
 
-\- Sensitive information will receive additional protection.
+- Sensitive information will receive additional protection.
 
 We will not use children's information for unrelated promotional purposes.
 
@@ -126,17 +126,17 @@ We will keep personal information only for as long as necessary for the purpose 
 
 We will maintain appropriate retention arrangements for:
 
-\- Newsletter subscriptions.
+- Newsletter subscriptions.
 
-\- Website enquiries.
+- Website enquiries.
 
-\- Event registrations.
+- Event registrations.
 
-\- Volunteer records.
+- Volunteer records.
 
-\- Financial and donation records.
+- Financial and donation records.
 
-\- Safeguarding records.
+- Safeguarding records.
 
 We will take reasonable measures to protect personal information from unauthorised access, loss, misuse or disclosure.
 
@@ -144,21 +144,21 @@ We will take reasonable measures to protect personal information from unauthoris
 
 Subject to applicable law, you may have the right to:
 
-\- Access your personal information.
+- Access your personal information.
 
-\- Request correction of inaccurate information.
+- Request correction of inaccurate information.
 
-\- Request deletion.
+- Request deletion.
 
-\- Restrict certain processing.
+- Restrict certain processing.
 
-\- Object to certain processing.
+- Object to certain processing.
 
-\- Withdraw consent.
+- Withdraw consent.
 
-\- Request data portability where applicable.
+- Request data portability where applicable.
 
-\- Complain to the Information Commissioner's Office.
+- Complain to the Information Commissioner's Office.
 
 UK privacy guidance is available at [ico.org.uk](https://ico.org.uk).
 
