@@ -99,7 +99,7 @@ export function SchoolPartnerships() {
               { name: 'size', label: 'Approximate number of pupils', optional: true, inputMode: 'numeric', half: true },
               { name: 'needs', label: 'What would help your pupils?', type: 'textarea', maxLength: 3000, hint: 'Tell us what you are seeing and what you would like to happen. Please do not name pupils.' },
             ]}
-            success={{ title: 'Thank you. Your request has reached us.', body: <p>We aim to reply within ten working days to arrange a conversation. If it is urgent, write to us at nowomanisugly@gmail.com.</p> }}
+            success={{ title: 'Thank you. Your request has reached us.', body: <p>We aim to reply within ten working days to arrange a conversation. If it is urgent, write to us at info@nowomanisugly.org.</p> }}
           />
         </div>
       </section>

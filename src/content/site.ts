@@ -5,7 +5,7 @@ export const site = {
   campaign: "Compliment, Don't Compare.",
   domain: 'www.nowomanisugly.org',
   url: (import.meta.env.VITE_SITE_URL as string | undefined) ?? 'https://www.nowomanisugly.org',
-  email: 'nowomanisugly@gmail.com',
+  email: 'info@nowomanisugly.org',
   convener: { name: 'Olusola Esan', role: 'Convener, No Woman Is Ugly Movement' },
   // Handles supplied in the brief. Destination URLs must be checked before launch (docs/CONTENT_APPROVAL.md).
   social: [
