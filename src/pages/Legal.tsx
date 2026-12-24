@@ -65,7 +65,7 @@ export function Privacy() {
       <p>These details explain what each part of this website collects.</p>
       <ul>
         <li><strong>Stories:</strong> display name, email address, optional country, your story, optional photograph and your permissions. Used to review and, with your permission, publish your story. Your email is used only to contact you about it.</li>
-        <li><strong>Pledges (the Global Declaration of Support):</strong> the date, how you are taking part, and your name, country, organisation and email if you give them. Your name, country and organisation are shown publicly only if you tick the box giving permission, and only if you are 18 or over. Your email is never shown, and you are added to our mailing list only if you ask for news.</li>
+        <li><strong>Pledges (the Global Declaration of Support):</strong> the date, your country, how you are taking part, and your name, organisation and email if you give them. Each email address can be used for one declaration. Your name, country and organisation are shown publicly only if you tick the box giving permission, and only if you are 18 or over. Your email is never shown, and you are added to our mailing list only if you ask for news.</li>
         <li><strong>Rise, Recover &amp; Thrive applications:</strong> the details and experiences you choose to share. Read in confidence by a small team and never published or shared without your permission.</li>
         <li><strong>Newsletter:</strong> your email address and the wording you agreed to.</li>
         <li><strong>Other forms</strong> (volunteers, mentors, ambassadors, partners, schools, Fit &amp; Wellness, contact): the details you enter, used to reply and to organise what you asked about.</li>

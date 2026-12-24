@@ -58,18 +58,22 @@ export function PledgeForm({ tone = 'dark', variant = 'full', onCount, hideCount
     const fe: Record<string, string> = {};
     if (!declare) fe.declare = 'Tick the box to confirm your declaration of support.';
     if (email) { const err = rules.email()(email, {}); if (err) fe.email = err; }
-    if (newsOptIn && !email) fe.email = 'Enter your email address to receive news, or untick the news box.';
+    if (!country) fe.country = 'Choose your country. It helps us see where support comes from.';
     if (showName && !name.trim()) fe.name = 'Enter your name if you would like it shown as a supporter.';
     setErrors(fe);
     if (Object.keys(fe).length) { setState('error'); setMsg('Please check the form.'); return; }
     setState('busy');
     const res = await data.submitPledge(
-      { name, country, email: email || undefined, newsOptIn, participation, orgName: org ? orgName : undefined, showName, declare },
+      { name, country, email: email || undefined, newsOptIn: newsOptIn && !!email, participation, orgName: org ? orgName : undefined, showName, declare },
       { website: hp, startedAt, turnstileToken },
     );
     if (res.ok) {
       setSent(!!res.data.confirmEmailSent); setState('done');
       if (res.data.count !== null) { setCount(res.data.count); onCount?.(res.data.count); }
+    } else if (/already been used/i.test(res.error)) {
+      setState('error');
+      setMsg('This email address has already made the declaration, so it was not counted twice. Thank you for standing with us! To pledge for someone else, ask them to use their own email or leave the email blank.');
+      setErrors({ email: 'Already used for a declaration.' });
     } else { setState('error'); setMsg(res.error); setErrors(res.fieldErrors ?? {}); }
   }
 
@@ -103,7 +107,7 @@ export function PledgeForm({ tone = 'dark', variant = 'full', onCount, hideCount
       <div className="pledge__fields">
         <TextField name="name" label="Full name" optional autoComplete="name" value={name} error={errors.name}
           onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: '' })); }} maxLength={120} />
-        <SelectField name="country" label="Country" optional value={country} onChange={(e) => setCountry(e.target.value)}>
+        <SelectField name="country" label="Country" value={country} error={errors.country} onChange={(e) => { setCountry(e.target.value); setErrors((x) => ({ ...x, country: '' })); }}>
           <option value="">Choose your country</option>
           {countries.map((c) => <option key={c} value={c}>{c}</option>)}
         </SelectField>
@@ -112,7 +116,7 @@ export function PledgeForm({ tone = 'dark', variant = 'full', onCount, hideCount
       {full && (
         <>
           <TextField name="email" label="Email address" type="email" optional autoComplete="email" inputMode="email" value={email} error={errors.email}
-            hint="For your confirmation. We will not add you to any mailing list unless you ask below."
+            hint="Optional. You can leave this blank. If you give it, we never add you to a mailing list unless you ask below."
             onChange={(e) => { setEmail(e.target.value); setErrors((x) => ({ ...x, email: '' })); }}
             onBlur={() => email && setErrors((x) => ({ ...x, email: rules.email()(email, {}) ?? '' }))} />
 
@@ -136,8 +140,10 @@ export function PledgeForm({ tone = 'dark', variant = 'full', onCount, hideCount
         <>
           <Checkbox name="showName" label="I agree to my name being publicly displayed as a supporter." hint="Optional. Only tick this if you are 18 or over. Your email is never shown."
             checked={showName} onChange={(e) => setShowName(e.target.checked)} />
-          <Checkbox name="newsOptIn" label="Send me news about NWIU campaigns." hint="Optional. Needs your email address above."
-            checked={newsOptIn} onChange={(e) => setNewsOptIn(e.target.checked)} />
+          {email.trim() && (
+            <Checkbox name="newsOptIn" label="Send me news about NWIU campaigns." hint="Optional."
+              checked={newsOptIn} onChange={(e) => setNewsOptIn(e.target.checked)} />
+          )}
         </>
       )}
 

@@ -103,7 +103,7 @@ export function Support() {
             )}
           </div>
           <div>
-            <Photo slot="support" sizes="(min-width: 1024px) 50vw, 100vw" />
+            <Photo slot="supportUs" sizes="(min-width: 1024px) 50vw, 100vw" />
             <dl className="def-list" style={{ marginTop: 32 }}>
               <div><dt>Education</dt><dd>Writing and testing lesson plans and guides with partner schools.</dd></div>
               <div><dt>Storytelling</dt><dd>Moderating stories safely and commissioning honest portrait photography.</dd></div>

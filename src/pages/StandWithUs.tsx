@@ -79,7 +79,7 @@ export function StandWithUs() {
           <div>
             <p className="sws-eyebrow">Global Declaration of Support</p>
             <h1 id="page-title" tabIndex={-1} className="display sws-title">Stop Calling Women Ugly!</h1>
-            <p className="sws-sub">A woman is not an insult.</p>
+            <p className="sws-sub">Beauty is not a licence to judge. Every woman deserves respect.</p>
             <p className="lead">Join people across all countries, cultures, races, ages and backgrounds who believe that every woman and girl deserves dignity, respect and acceptance.</p>
             <div className="actions"><a href="#declare" className="btn btn--primary">Make your declaration</a></div>
           </div>
@@ -138,8 +138,8 @@ export function StandWithUs() {
             <h2 id="declare-title" className="major">Make your declaration</h2>
             <p className="lead">Global Public Declaration of Support<br />No Woman Is Ugly Movement</p>
             <ul className="sws-declaration__list">
-              <li>Only the declaration tick is required.</li>
-              <li>Your name, country and email are optional.</li>
+              <li>Only your country and the declaration tick are required.</li>
+              <li>Your name and email are optional.</li>
               <li>Your name is shown publicly only if you give permission.</li>
               <li>You are never added to a mailing list unless you ask.</li>
             </ul>

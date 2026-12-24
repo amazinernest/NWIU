@@ -281,3 +281,6 @@
 .pledge__note { margin-top: calc(var(--s-2) * -1) !important; }
 .pledge--dark .pledge__note { color: var(--mist-text); }
 .pledge--light .pledge__note { color: var(--text-muted); }
+
+.strike-word { color: var(--red); }
+.on-dark .strike-word, .band-dark .strike-word { color: var(--yellow); }

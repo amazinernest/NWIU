@@ -6,6 +6,7 @@ import facesCImg from '../assets/photos/faces-c.webp';
 import classroomImg from '../assets/photos/classroom.webp';
 import stereotypeImg from '../assets/photos/stereotype.webp';
 import supportImg from '../assets/photos/support.webp';
+import supportUsImg from '../assets/photos/support-us.webp';
 import convenerImg from '../assets/photos/convener.webp';
 import hfLeadership from '../assets/photos/hf-leadership.webp';
 
@@ -97,6 +98,7 @@ export const media = {
   }),
   convener: slot({ id: 'convener', alt: 'Portrait of Olusola Esan, Convener of the No Woman Is Ugly Movement.', brief: 'Approved professional portrait of the Convener, supplied by him.', ratio: '4 / 5', focal: '50% 30%', width: 1000, src: convenerImg }),
   support: slot({ id: 'support', alt: 'A grandmother in a purple gele smiling with her laughing baby granddaughter on her lap, both in matching purple.', brief: 'Two generations of women together.', ratio: '4 / 5', focal: '50% 58%', width: 896, src: supportImg, credit: 'Photo: Solbasstrend / Pexels' }),
+  supportUs: slot({ id: 'supportUs', alt: 'Five smiling women and girls of different backgrounds in blue and yellow T-shirts holding a yellow heart that says Support Us. Banner text: Together, we can make a difference.', brief: 'Support Us campaign image.', ratio: '3 / 2', focal: '50% 50%', width: 1200, src: supportUsImg, credit: '' }),
   involved: slot({ id: 'involved', alt: 'Five women of different backgrounds standing together in an office, one holding a red folder.', brief: 'Women working together.', ratio: '4 / 3', focal: '50% 40%', width: 1200, src: pexels(8297452, 1200), credit: 'Photo: Mikhail Nilov / Pexels' }),
 } satisfies Record<string, PhotoSlot>;
 
