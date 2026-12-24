@@ -1,6 +1,10 @@
-# No Woman Is Ugly Movement: website
+# No Woman Is Ugly Movement
 
-Every Woman Is Beautiful. Compliment, Don't Compare.
+Website, story platform and admin dashboard for a movement that wants every woman valued for who she is. Designed and developed by [E65web Studio](https://www.e65web.com.ng/).
+
+**[Visit the live site](https://www.nowomanisugly.org/)** | **[Read the case study](https://www.e65web.com.ng/work/no-woman-is-ugly/)**
+
+[![No Woman Is Ugly Movement](https://raw.githubusercontent.com/amazinernest/e65web-studio/main/assets/work/nwiu-1.webp)](https://www.nowomanisugly.org/)
 
 React 18 + TypeScript + Vite, with Supabase (PostgreSQL, Auth, Storage, Edge Functions) for content, submissions and the admin dashboard. Deploys to Vercel.
 
