@@ -284,3 +284,8 @@
 
 .strike-word { color: var(--red); }
 .on-dark .strike-word, .band-dark .strike-word { color: var(--yellow); }
+.pledge-invite { display: grid; gap: var(--s-3); justify-items: start; }
+.pledge-invite__text { color: var(--white); font-weight: 600; font-size: 1.05rem; line-height: 1.5; margin: 0; }
+.pledge-invite__count { margin: 0; color: var(--yellow); font-weight: 700; }
+.pledge-invite__count .tnum { font-family: var(--font-display); font-size: 1.6rem; margin-right: 4px; }
+.pledge-invite__note { margin: 0; color: rgba(255,255,255,.8); }

@@ -3,16 +3,15 @@ import { Seo } from '../components/Seo';
 import { Strike } from '../components/Strike';
 import { Photo, srcSetFor } from '../components/Photo';
 import { ComplimentSwitch } from '../components/Compliment';
-import { PledgeForm } from '../components/PledgeForm';
 import { Newsletter } from '../components/Newsletter';
 import { FirstFaces, StoryMosaic } from '../components/Stories';
 import { Loading, LoadError } from '../components/Bits';
 import { data } from '../lib/data';
 import { useAsync, formatDate, readingTime } from '../lib/hooks';
-import { site, storyThemes } from '../content/site';
+import { site, storyThemes, pledgeText } from '../content/site';
 import { Release } from './Music';
 import { heroFaces } from '../content/media';
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, useEffect, useState, type CSSProperties } from 'react';
 
 export const values = [
   { term: 'Our vision', text: 'A world in which no woman or girl is judged, excluded or ranked by how she looks.' },
@@ -231,7 +230,7 @@ function Compare() {
         <div className="compare__switch"><ComplimentSwitch /></div>
         <div className="compare__pledge">
           <h3 className="compare__pledge-h">I stand with No Woman Is Ugly</h3>
-          <PledgeForm tone="dark" variant="short" />
+          <PledgeInvite />
         </div>
       </div>
     </section>
@@ -446,5 +445,21 @@ export default function Home() {
       <NewsSection />
       <Newsletter />
     </>
+  );
+}
+
+/** Homepage invitation to the Global Declaration. All pledges go through the one full form on /stand-with-us. */
+function PledgeInvite() {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => { data.pledgeCount().then(setCount).catch(() => setCount(null)); }, []);
+  return (
+    <div className="pledge-invite">
+      <p className="pledge-invite__text">{pledgeText}</p>
+      {count !== null && count > 0 && (
+        <p className="pledge-invite__count"><span className="tnum">{count.toLocaleString('en-GB')}</span> {count === 1 ? 'person has' : 'people have'} made the declaration</p>
+      )}
+      <Link to="/stand-with-us#declare" className="btn btn--light">Make your declaration</Link>
+      <p className="small pledge-invite__note">It takes about a minute.</p>
+    </div>
   );
 }
