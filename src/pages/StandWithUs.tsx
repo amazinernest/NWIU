@@ -138,8 +138,8 @@ export function StandWithUs() {
             <h2 id="declare-title" className="major">Make your declaration</h2>
             <p className="lead">Global Public Declaration of Support<br />No Woman Is Ugly Movement</p>
             <ul className="sws-declaration__list">
-              <li>Only your country and the declaration tick are required.</li>
-              <li>Your name and email are optional.</li>
+              <li>Your name, email, country and the declaration tick are required.</li>
+              <li>Your email is never shown publicly.</li>
               <li>Your name is shown publicly only if you give permission.</li>
               <li>You are never added to a mailing list unless you ask.</li>
             </ul>
