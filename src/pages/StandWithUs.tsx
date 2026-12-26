@@ -65,6 +65,13 @@ export function StandWithUs() {
     data.publicSupporters(60).then(setSupporters).catch(() => setSupporters([]));
   };
   useEffect(refresh, []);
+  // Links such as /stand-with-us#declare (homepage button, QR campaigns) open at the form.
+  useEffect(() => {
+    if (!window.location.hash) return;
+    const id = window.location.hash.slice(1);
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <>
