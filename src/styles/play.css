@@ -198,3 +198,25 @@ h1, h2, .display, .major, .secondary, .statement, .big-num {
   .burger { display: inline-flex; }
 }
 @media (max-width: 420px) { .hero__word { font-size: 1.15rem; } .btn { white-space: normal; } }
+
+/* Homepage support banner: the image has words built in, so it is never cropped. */
+.support-home__photo--banner .photo { max-height: none; aspect-ratio: 3 / 2; }
+.support-home__photo--banner .photo img { object-fit: contain; object-position: center; }
+@media (min-width: 1024px) {
+  .support-home__photo--banner { display: flex; align-items: center; justify-content: center; padding: var(--s-6); }
+  .support-home__photo--banner .photo { height: auto; width: 100%; aspect-ratio: 3 / 2; }
+  .support-home__photo--banner .photo img { border-radius: 20px; }
+}
+
+/* Small phones: keep the logo and the Menu button apart. */
+.header__inner { gap: 12px; }
+.header .logo { min-width: 0; }
+.burger { flex: none; }
+@media (max-width: 480px) {
+  .logo__name { font-size: 0.95rem; }
+  .logo__sub { font-size: 0.62rem; letter-spacing: 0.35em; }
+  .logo__mark { width: 34px; height: 34px; }
+  .burger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 360px) { .logo__name { font-size: 0.85rem; } }
+@media (max-width: 480px) { .logo__mark svg { width: 100%; height: 100%; } }

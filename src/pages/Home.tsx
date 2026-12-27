@@ -368,7 +368,7 @@ function MusicSection() {
 function SupportSection() {
   return (
     <section className="support-home" aria-labelledby="support-title">
-      <div className="support-home__photo"><Photo slot="support" tone="dark" sizes="100vw" /></div>
+      <div className="support-home__photo support-home__photo--banner"><Photo slot="supportUs" tone="dark" sizes="(min-width: 1024px) 50vw, 100vw" /></div>
       <div className="wrap">
         <div className="support-home__panel on-dark">
           <h2 id="support-title" className="secondary support-home__title">Help change how the world sees women and girls.</h2>
