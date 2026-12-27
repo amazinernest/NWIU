@@ -75,6 +75,10 @@ export const contentConfigs: Record<'articles' | 'events' | 'resources' | 'relea
 
 type Rec = Record<string, unknown> & { id: string; status: string; createdAt: string };
 
+/** True when an item is published but waiting for its scheduled time. */
+const isScheduled = (r: Record<string, unknown>) => r.status === 'published' && !!r.publishAt && new Date(String(r.publishAt)).getTime() > Date.now();
+const whenNice = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
 export function ContentSection({ user, config }: { user: AdminUser; config: Config }) {
   const [rows, setRows] = useState<Rec[]>([]);
   const [editing, setEditing] = useState<Rec | null>(null);
@@ -90,8 +94,9 @@ export function ContentSection({ user, config }: { user: AdminUser; config: Conf
   }, [config.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function setStatus(r: Rec, status: 'draft' | 'published') {
-    const patch: Record<string, unknown> = { status };
-    if (status === 'published' && config.publishDateKey && !r[config.publishDateKey]) patch[config.publishDateKey] = new Date().toISOString();
+    // Publishing from the list (or "Publish now" on a scheduled item) goes live straight away.
+    const patch: Record<string, unknown> = { status, publishAt: null };
+    if (status === 'published' && config.publishDateKey && (!r[config.publishDateKey] || isScheduled(r))) patch[config.publishDateKey] = new Date().toISOString();
     const res = await data.admin.update(config.name, r.id, patch as never);
     setMsg(res.ok ? `“${r.title}” ${status === 'published' ? 'is now live' : 'is now a draft and hidden from the website'}.` : res.error); load();
   }
@@ -111,12 +116,15 @@ export function ContentSection({ user, config }: { user: AdminUser; config: Conf
             {rows.map((r) => (
               <tr key={r.id}>
                 {config.columns.map((c) => <td key={c.key} className={c.date || c.dayOnly ? 'tnum' : undefined}>{c.dayOnly ? (r[c.key] ? new Date(String(r[c.key])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '') : c.date ? when(r[c.key] as string) : String(r[c.key] ?? '')}</td>)}
-                <td><span className={`adm-status adm-status--${r.status}`}>{r.status === 'published' ? 'Live' : 'Draft'}</span></td>
+                <td>{isScheduled(r)
+                  ? <span className="adm-status adm-status--scheduled" title="Goes live automatically at this time">Scheduled · {whenNice(String(r.publishAt))}</span>
+                  : <span className={`adm-status adm-status--${r.status}`}>{r.status === 'published' ? 'Live' : 'Draft'}</span>}</td>
                 <td className="adm-actions">
                   {write ? (
                     <>
                       <button className="btn btn--quiet btn--small" onClick={() => setEditing(r)}>Edit</button>
-                      <button className="btn btn--quiet btn--small" onClick={() => setStatus(r, r.status === 'published' ? 'draft' : 'published')}>{r.status === 'published' ? 'Unpublish' : 'Publish'}</button>
+                      {isScheduled(r) && <button className="btn btn--quiet btn--small" onClick={() => setStatus(r, 'published')}>Publish now</button>}
+                      <button className="btn btn--quiet btn--small" onClick={() => setStatus(r, r.status === 'published' ? 'draft' : 'published')}>{isScheduled(r) ? 'Cancel schedule' : r.status === 'published' ? 'Unpublish' : 'Publish'}</button>
                     </>
                   ) : <span className="small muted">View only</span>}
                 </td>
@@ -131,6 +139,8 @@ export function ContentSection({ user, config }: { user: AdminUser; config: Conf
 
 function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (msg: string) => void }) {
   const [v, setV] = useState<Rec>(rec);
+  const [mode, setMode] = useState<'draft' | 'now' | 'schedule'>(rec.status !== 'published' ? 'draft' : isScheduled(rec) ? 'schedule' : 'now');
+  const [when, setWhen] = useState<string>(isScheduled(rec) ? toLocalInput(String(rec.publishAt)) : '');
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -156,6 +166,10 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
     }
     if (config.name === 'articles' && out.imageUrl && !out.imageAlt) er.imageAlt = 'Describe the picture in a few words.';
     if (config.name === 'events' && out.endsAt && out.startsAt && new Date(String(out.endsAt)) < new Date(String(out.startsAt))) er.endsAt = 'The end must be after the start.';
+    if (mode === 'schedule') {
+      if (!when) er._when = 'Choose the date and time it should go live.';
+      else if (new Date(when).getTime() <= Date.now() + 60000) er._when = 'Choose a time in the future, or pick “Publish now”.';
+    }
     setErrs(Object.keys(er).length ? { ...er, _: 'Please check the highlighted fields.' } : {});
     if (Object.keys(er).length) return;
 
@@ -164,7 +178,14 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
     if (config.name === 'articles' && !out.imageUrl) { out.imageUrl = null; out.imageAlt = null; }
     for (const f of config.fields) if (f.type === 'datetime' && out[f.key]) out[f.key] = new Date(String(out[f.key])).toISOString();
     if (config.slugFrom && !out.slug) out.slug = slugify(String(out[config.slugFrom])) || `item-${Date.now().toString(36)}`;
-    if (config.publishDateKey && out.status === 'published' && !out[config.publishDateKey]) out[config.publishDateKey] = new Date().toISOString();
+    if (mode === 'draft') { out.status = 'draft'; out.publishAt = null; }
+    else if (mode === 'now') {
+      out.status = 'published'; out.publishAt = null;
+      if (config.publishDateKey && (!out[config.publishDateKey] || isScheduled(rec))) out[config.publishDateKey] = new Date().toISOString();
+    } else {
+      out.status = 'published'; out.publishAt = new Date(when).toISOString();
+      if (config.publishDateKey) out[config.publishDateKey] = out.publishAt; // the article shows its go-live date
+    }
 
     setBusy(true);
     const { id, createdAt: _c, ...rest } = out;
@@ -174,7 +195,7 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
       r = await data.admin.create(config.name, rest as never);
     }
     setBusy(false);
-    if (r.ok) onDone(`Saved “${String(out.title)}”. ${out.status === 'published' ? 'It is live on the website.' : 'It is a draft, hidden from the website.'}`);
+    if (r.ok) onDone(`Saved “${String(out.title)}”. ${mode === 'schedule' ? `It will go live automatically on ${whenNice(String(out.publishAt))}.` : out.status === 'published' ? 'It is live on the website.' : 'It is a draft, hidden from the website.'}`);
     else setErrs({ _: r.error });
   }
 
@@ -209,11 +230,21 @@ function Editor({ config, rec, onDone }: { config: Config; rec: Rec; onDone: (ms
         })}
         <fieldset><legend>Visibility</legend>
           <div className="seg">
-            {(['draft', 'published'] as const).map((s) => <label key={s}><input type="radio" name="status" checked={v.status === s} onChange={() => set('status', s)} /><span>{s === 'draft' ? 'Draft' : 'Published'}</span></label>)}
+            {([['draft', 'Draft'], ['now', 'Publish now'], ['schedule', 'Schedule']] as const).map(([m, label]) => (
+              <label key={m}><input type="radio" name="mode" checked={mode === m} onChange={() => setMode(m)} /><span>{label}</span></label>
+            ))}
           </div>
+          {mode === 'schedule' && (
+            <div className={`field${errs._when ? ' has-error' : ''}`} style={{ marginTop: 16 }}>
+              <label className="field__label" htmlFor="f-when">Go live on</label>
+              <p className="field__hint">Your local time. It appears on the website automatically at this time. Nobody needs to be signed in.</p>
+              {errs._when && <p className="field__error"><span>{errs._when}</span></p>}
+              <input id="f-when" className="field__input" type="datetime-local" value={when} min={toLocalInput(new Date(Date.now() + 5 * 60000).toISOString())} onChange={(e) => setWhen(e.target.value)} aria-invalid={!!errs._when || undefined} style={{ maxWidth: 320 }} />
+            </div>
+          )}
         </fieldset>
         <div className="actions" style={{ marginTop: 0 }}>
-          <button type="submit" className="btn btn--primary" disabled={busy || uploading > 0}>{busy ? 'Saving…' : uploading > 0 ? 'Waiting for upload…' : 'Save'}</button>
+          <button type="submit" className="btn btn--primary" disabled={busy || uploading > 0}>{busy ? 'Saving…' : uploading > 0 ? 'Waiting for upload…' : mode === 'schedule' ? 'Schedule' : mode === 'now' ? 'Save and publish' : 'Save draft'}</button>
           {!isNew && (confirmDelete ? (
             <span className="adm-confirm">Delete permanently? <button type="button" className="btn btn--quiet btn--small" onClick={async () => { const r = await data.admin.remove(config.name, rec.id); if (r.ok) onDone(`Deleted “${String(rec.title)}”. You can bring it back from Activity.`); else { setConfirmDelete(false); setErrs({ _: r.error }); } }}>Yes, delete</button> <button type="button" className="btn btn--quiet btn--small" onClick={() => setConfirmDelete(false)}>Keep it</button></span>
           ) : <button type="button" className="btn btn--quiet btn--small" onClick={() => setConfirmDelete(true)}>Delete</button>)}

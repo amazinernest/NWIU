@@ -57,6 +57,9 @@ function friendly(raw: string): string {
 }
 const fail = (error: unknown): Result<never> => ({ ok: false, error: friendly(error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error)) });
 
+/** Published items whose scheduled time (if any) has passed. */
+const liveNow = () => `publish_at.is.null,publish_at.lte.${new Date().toISOString()}`;
+
 export function createSupabaseService(url: string, anonKey: string): DataService {
   const sb: SupabaseClient = createClient(url, anonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
   sb.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') passwordStep = 'recovery'; });
@@ -100,23 +103,23 @@ export function createSupabaseService(url: string, anonKey: string): DataService
       return data ? camel<never>([data])[0] : null;
     },
     async publishedArticles() {
-      const { data } = await sb.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false });
+      const { data } = await sb.from('articles').select('*').eq('status', 'published').or(liveNow()).order('published_at', { ascending: false });
       return camel(data);
     },
     async article(slug) {
-      const { data } = await sb.from('articles').select('*').eq('slug', slug).eq('status', 'published').maybeSingle();
+      const { data } = await sb.from('articles').select('*').eq('slug', slug).eq('status', 'published').or(liveNow()).maybeSingle();
       return data ? camel<never>([data])[0] : null;
     },
     async upcomingEvents() {
-      const { data } = await sb.from('events').select('*').eq('status', 'published').gte('starts_at', new Date(Date.now() - 86400000).toISOString()).order('starts_at');
+      const { data } = await sb.from('events').select('*').eq('status', 'published').or(liveNow()).gte('starts_at', new Date(Date.now() - 86400000).toISOString()).order('starts_at');
       return camel(data);
     },
     async event(slug) {
-      const { data } = await sb.from('events').select('*').eq('slug', slug).eq('status', 'published').maybeSingle();
+      const { data } = await sb.from('events').select('*').eq('slug', slug).eq('status', 'published').or(liveNow()).maybeSingle();
       return data ? camel<never>([data])[0] : null;
     },
     async resources() {
-      const { data } = await sb.from('resources').select('*').eq('status', 'published').order('created_at');
+      const { data } = await sb.from('resources').select('*').eq('status', 'published').or(liveNow()).order('created_at');
       return camel(data);
     },
     async publicStats() {
@@ -129,7 +132,7 @@ export function createSupabaseService(url: string, anonKey: string): DataService
       } catch { /* counting must never break the page */ }
     },
     async releases() {
-      const { data } = await sb.from('music_releases').select('*').eq('status', 'published').order('released_on', { ascending: false });
+      const { data } = await sb.from('music_releases').select('*').eq('status', 'published').or(liveNow()).order('released_on', { ascending: false });
       return camel(data);
     },
     async settings() {

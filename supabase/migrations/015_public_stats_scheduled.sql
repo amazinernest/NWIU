@@ -1,0 +1,2 @@
+-- public_stats: music counters skip releases still waiting for their scheduled time.
+-- (Applied live; same body as 008 with "and (r.publish_at is null or r.publish_at <= now())".)

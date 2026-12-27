@@ -183,3 +183,4 @@
 .ov-tips { margin-top: 24px; }
 .adm__brand .adm__badge { color: var(--navy); font-family: var(--font-display); font-weight: 800; font-size: .72rem; }
 .adm__brand .adm__brandtext { color: #fff; font-family: var(--font-body); text-transform: none; font-weight: 700; font-size: 1rem; }
+.adm-status--scheduled { background: #fff4cc; color: #6b4e00; white-space: nowrap; }

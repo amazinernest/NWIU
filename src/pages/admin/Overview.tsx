@@ -143,7 +143,7 @@ export function Overview({ user }: { user: AdminUser }) {
       <section className="adm-panel ov-tips" aria-labelledby="tips-h">
         <h2 id="tips-h" className="ov-h2">Good to know</h2>
         <ul className="adm-check">
-          <li>Nothing appears on the website until you press <strong>Publish</strong>. Drafts are private.</li>
+          <li>Nothing appears on the website until you publish it. Drafts are private. To publish later, choose <strong>Schedule</strong> and pick a date and time. It goes live by itself.</li>
           <li>For music, paste the <strong>Spotify link</strong> of the song. The player appears on the website by itself.</li>
           <li>If someone puts a rude name on the pledge list, open <strong>Pledges</strong> and click <strong>Hide</strong>.</li>
           <li>Support applications contain personal stories. Keep them private and never share them without permission.</li>

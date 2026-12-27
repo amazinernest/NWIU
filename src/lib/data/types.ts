@@ -42,6 +42,8 @@ export interface StorySubmission {
 }
 
 export interface Article {
+  /** Scheduled go-live time; null means as soon as it is published. */
+  publishAt?: string | null;
   id: string;
   slug: string;
   title: string;
@@ -56,6 +58,8 @@ export interface Article {
 }
 
 export interface EventItem {
+  /** Scheduled go-live time; null means as soon as it is published. */
+  publishAt?: string | null;
   id: string;
   slug: string;
   title: string;
@@ -73,6 +77,8 @@ export interface EventItem {
 
 export type ResourceAudience = 'Schools' | 'Teachers' | 'Parents and carers' | 'Young people' | 'Youth organisations';
 export interface Resource {
+  /** Scheduled go-live time; null means as soon as it is published. */
+  publishAt?: string | null;
   id: string;
   title: string;
   description: string;
@@ -85,6 +91,8 @@ export interface Resource {
 }
 
 export interface MusicRelease {
+  /** Scheduled go-live time; null means as soon as it is published. */
+  publishAt?: string | null;
   id: string;
   title: string;
   kind: 'Anthem' | 'Single' | 'Album' | 'Music video';

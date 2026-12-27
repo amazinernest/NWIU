@@ -33,21 +33,23 @@ function guardCheck(g: SpamGuard): { ok: false; error: string } | 'drop' | null 
 }
 const ok = <T,>(data: T): Result<T> => ({ ok: true, data });
 
+const isLive = (x: { status: string; publishAt?: string | null }) => x.status === 'published' && (!x.publishAt || x.publishAt <= new Date().toISOString());
+
 export const localService: DataService = {
   async publishedStories() { await wait(150); return db.stories.filter((s) => s.status === 'approved').sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')); },
   async story(slug) { await wait(100); return db.stories.find((s) => s.slug === slug && s.status === 'approved') ?? null; },
-  async publishedArticles() { await wait(150); return db.articles.filter((a) => a.status === 'published').sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')); },
-  async article(slug) { await wait(100); return db.articles.find((a) => a.slug === slug && a.status === 'published') ?? null; },
+  async publishedArticles() { await wait(150); return db.articles.filter((a) => isLive(a)).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')); },
+  async article(slug) { await wait(100); return db.articles.find((a) => a.slug === slug && isLive(a)) ?? null; },
   async upcomingEvents() {
     await wait(150);
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    return db.events.filter((e) => e.status === 'published' && new Date(e.endsAt ?? e.startsAt) >= today).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return db.events.filter((e) => isLive(e) && new Date(e.endsAt ?? e.startsAt) >= today).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   },
-  async event(slug) { await wait(100); return db.events.find((e) => e.slug === slug && e.status === 'published') ?? null; },
-  async resources() { await wait(120); return db.resources.filter((r) => r.status === 'published'); },
+  async event(slug) { await wait(100); return db.events.find((e) => e.slug === slug && isLive(e)) ?? null; },
+  async resources() { await wait(120); return db.resources.filter((r) => isLive(r)); },
   track() { /* the preview does not count visits */ },
   async publicStats() { return null; },
-  async releases() { await wait(120); return db.releases.filter((r) => r.status === 'published'); },
+  async releases() { await wait(120); return db.releases.filter((r) => isLive(r)); },
   async settings() { return db.settings; },
   async pledgeCount() { return db.pledges.length; },
   async pledgeStats() {
