@@ -50,6 +50,8 @@ export const localService: DataService = {
     async photoUrl() { return null; },
     async act() { return noFaces; },
     async history() { return []; },
+    async setSpotlight() { return noFaces; },
+    async setVideo() { return noFaces; },
   },
   async publishedStories() { await wait(150); return db.stories.filter((s) => s.status === 'approved').sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')); },
   async story(slug) { await wait(100); return db.stories.find((s) => s.slug === slug && s.status === 'approved') ?? null; },

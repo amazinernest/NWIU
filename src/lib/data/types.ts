@@ -288,6 +288,10 @@ export type FaceStatus = 'pending' | 'under_review' | 'approved' | 'rejected' | 
 export interface PublicFace {
   id: string; displayName: string; profession: string; country: string; city?: string | null;
   statement: string; valuesRepresented: string[]; photoUrl: string; featured: boolean; publishedAt: string;
+  /** This week's Supporter of the Week. */
+  spotlight?: boolean; spotlightAt?: string | null;
+  /** YouTube video testimonial, only when the person agreed to video. */
+  videoUrl?: string | null;
 }
 export interface FaceInput {
   fullName: string; displayName: string; email: string; country: string; city?: string; profession: string;
@@ -301,6 +305,7 @@ export interface FaceRecord {
   socialHandle?: string | null; websiteUrl?: string | null;
   consentWebsite: boolean; consentSocial: boolean; consentPrint: boolean; consentVideo: boolean; privacyAck: boolean; ageConfirmed: boolean; consentAt: string;
   status: FaceStatus; featured: boolean; adminNote?: string | null; reviewedAt?: string | null; publishedAt?: string | null; reviewDueAt?: string | null;
+  spotlightAt?: string | null; videoUrl?: string | null;
   createdAt: string; updatedAt?: string;
 }
 

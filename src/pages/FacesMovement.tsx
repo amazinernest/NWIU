@@ -47,7 +47,9 @@ export function FacesOfTheMovement() {
         <div className="wrap">
           <h2 className="major" id="gallery-title">Meet the Faces of the Movement</h2>
           <p className="lead muted" style={{ maxWidth: '60ch' }}>Real people who have lent their face and their voice to a world where no woman is judged by how she looks.</p>
+          {gallery.data?.find((f) => f.spotlight) && <SpotlightCard face={gallery.data.find((f) => f.spotlight)!} />}
           {gallery.loading ? <Loading label="Loading the faces" /> : gallery.error ? <LoadError onRetry={gallery.reload} /> : <Gallery faces={gallery.data ?? []} />}
+          {(gallery.data?.length ?? 0) > 0 && <p style={{ marginTop: 24 }}><Link to="/faces-of-the-movement/wall" className="text-link">See everyone on the Global Wall <span className="arrow" aria-hidden="true">→</span></Link></p>}
         </div>
       </section>
 
@@ -143,7 +145,7 @@ function FaceCard({ face }: { face: PublicFace }) {
     <article className="face-card">
       <div className="face-card__media">
         <img src={face.photoUrl} alt={`${face.displayName}, ${face.profession}`} loading="lazy" width={600} height={750} />
-        {face.featured && <span className="face-card__badge">Featured</span>}
+        {face.spotlight ? <span className="face-card__badge face-card__badge--week">Supporter of the Week</span> : face.featured && <span className="face-card__badge">Featured</span>}
       </div>
       <h3 className="face-card__name"><Link to={`/faces-of-the-movement/${face.id}`} className="face-card__link">{face.displayName}</Link></h3>
       <p className="face-card__who">{face.profession} · {face.country}</p>
@@ -183,7 +185,16 @@ export function FaceProfile() {
           </div>
         </header>
         <div className="wrap section--tight">
+          {face.spotlight && <p className="spotlight__label" style={{ marginBottom: 16 }}>Supporter of the Week</p>}
+          {youtubeEmbed(face.videoUrl) && (
+            <section className="face-video" aria-labelledby="fv-title">
+              <h2 id="fv-title" className="secondary">In {face.displayName}’s words</h2>
+              <div className="face-video__frame"><iframe src={youtubeEmbed(face.videoUrl)!} title={`Video testimonial from ${face.displayName}`} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+            </section>
+          )}
           <ShareLinks title={`${face.displayName} is a Face of the Movement`} path={`/faces-of-the-movement/${face.id}`} />
+          <GraphicMaker face={face} />
+          <InviteFriend />
           <p className="small muted" style={{ marginTop: 24 }}>Published with {face.displayName}’s permission. If this is your profile and you want it changed or removed, <Link to="/faces-of-the-movement#withdraw">tell us here</Link>.</p>
           <div className="actions"><Link to="/faces-of-the-movement#join" className="btn btn--primary">Become a Face of the Movement</Link></div>
         </div>
@@ -264,6 +275,7 @@ function FaceForm() {
       <h3 className="secondary">Thank you for lending your face to the movement.</h3>
       <p>Your application has reached our team and is not public. We review every profile by hand and will email you once it has been approved.</p>
       <p>If you change your mind, use the removal form below or write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <InviteFriend />
     </div>
   );
 
@@ -527,5 +539,230 @@ function YouthForm() {
       {captcha}
       <SubmitButton busy={busy}>Send my contribution</SubmitButton>
     </form>
+  );
+}
+
+// ================================================================ Phase 3
+
+const SITE = 'https://www.nowomanisugly.org';
+
+/** YouTube link → privacy-enhanced embed address, or null. */
+export function youtubeEmbed(url?: string | null) {
+  if (!url) return null;
+  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
+}
+
+// ---------------------------------------------------------------- Supporter of the Week
+
+export function SpotlightCard({ face, compact }: { face: PublicFace; compact?: boolean }) {
+  return (
+    <article className={`spotlight${compact ? ' spotlight--compact' : ''}`} aria-labelledby={`spot-${face.id}`}>
+      <img src={face.photoUrl} alt={`${face.displayName}, ${face.profession}`} className="spotlight__photo" width={600} height={750} />
+      <div className="spotlight__body">
+        <p className="spotlight__label">Supporter of the Week</p>
+        <h3 id={`spot-${face.id}`} className="spotlight__name">{face.displayName}</h3>
+        <p className="spotlight__who">{face.profession} · {face.city ? `${face.city}, ` : ''}{face.country}</p>
+        <blockquote className="spotlight__quote">“{face.statement}”</blockquote>
+        <Link to={`/faces-of-the-movement/${face.id}`} className="btn btn--primary">Meet {face.displayName}</Link>
+      </div>
+    </article>
+  );
+}
+
+/** Homepage band: Supporter of the Week, else the newest faces, else an invitation. */
+export function FacesHomeBand() {
+  const { data: faces } = useAsync(() => data.faces.gallery());
+  const spot = faces?.find((f) => f.spotlight);
+  const recent = (faces ?? []).filter((f) => f.id !== spot?.id).slice(0, 4);
+  return (
+    <section className="faces-home section" aria-labelledby="fh-title">
+      <div className="wrap">
+        <div className="faces-home__head">
+          <h2 id="fh-title" className="major">Faces of the Movement</h2>
+          <p className="italic-serif faces-home__line">Every face represents a voice. Every voice represents a value.</p>
+        </div>
+        {spot && <SpotlightCard face={spot} />}
+        {recent.length > 0 && (
+          <ul className="faces-grid faces-grid--home">
+            {recent.map((f) => <li key={f.id}><FaceCard face={f} /></li>)}
+          </ul>
+        )}
+        <div className="actions">
+          <Link to="/faces-of-the-movement#join" className="btn btn--primary">Become a Face of the Movement</Link>
+          {(faces?.length ?? 0) > 0 && <Link to="/faces-of-the-movement/wall" className="text-link">See the Global Wall <span className="arrow" aria-hidden="true">→</span></Link>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- Global Wall
+
+export function GlobalWall() {
+  const { data: faces, loading, error, reload } = useAsync(() => data.faces.gallery());
+  const byCountry = useMemo(() => {
+    const m = new Map<string, number>();
+    (faces ?? []).forEach((f) => m.set(f.country, (m.get(f.country) ?? 0) + 1));
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [faces]);
+  const [country, setCountry] = useState('');
+  const shown = (faces ?? []).filter((f) => !country || f.country === country);
+  return (
+    <>
+      <Seo title="The Global Wall, Faces of the Movement" description="People from around the world standing together for a world where no woman is judged by how she looks." />
+      <PageHeader back={{ to: '/faces-of-the-movement', label: 'Faces of the Movement' }} title="The Global Wall" standfirst="One wall, many countries, one message: no woman is ugly.">
+        {faces && faces.length > 0 && (
+          <p className="wall-count"><strong className="tnum">{faces.length}</strong> {faces.length === 1 ? 'face' : 'faces'} from <strong className="tnum">{byCountry.length}</strong> {byCountry.length === 1 ? 'country' : 'countries'}</p>
+        )}
+      </PageHeader>
+      <section className="section--tight" aria-label="The wall">
+        <div className="wrap">
+          {loading ? <Loading label="Building the wall" /> : error ? <LoadError onRetry={reload} /> : !faces?.length ? (
+            <div className="empty"><h2 className="secondary">The wall is waiting for its first faces.</h2><div className="actions"><Link to="/faces-of-the-movement#join" className="btn btn--primary">Become a Face of the Movement</Link></div></div>
+          ) : (
+            <>
+              <div className="filter" role="group" aria-label="Show faces from one country">
+                <button type="button" className="filter__btn" aria-pressed={!country} onClick={() => setCountry('')}>Everywhere</button>
+                {byCountry.map(([c, n]) => <button key={c} type="button" className="filter__btn" aria-pressed={country === c} onClick={() => setCountry(c)}>{c} <span className="tnum">({n})</span></button>)}
+              </div>
+              <ul className="wall">
+                {shown.map((f) => (
+                  <li key={f.id} className="wall__tile">
+                    <Link to={`/faces-of-the-movement/${f.id}`} className="wall__link">
+                      <img src={f.photoUrl} alt="" loading="lazy" width={300} height={300} />
+                      <span className="wall__cap"><strong>{f.displayName}</strong><span>{f.country}</span></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="actions" style={{ marginTop: 32 }}>
+                <Link to="/faces-of-the-movement#join" className="btn btn--primary">Add your face to the wall</Link>
+                <InviteFriend compact />
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Invite a Friend
+
+export function InviteFriend({ compact, name }: { compact?: boolean; name?: string }) {
+  const [msg, setMsg] = useState('');
+  const link = `${SITE}/faces-of-the-movement#join`;
+  const text = name
+    ? `I’m now a Face of the No Woman Is Ugly Movement. Join me and lend your face to a world where no woman is judged by how she looks:`
+    : `I thought of you. The No Woman Is Ugly Movement is inviting people to become Faces of the Movement, standing for a world where no woman is judged by how she looks. Join here:`;
+  async function share() {
+    if (navigator.share) { try { await navigator.share({ title: 'Become a Face of the Movement', text, url: link }); return; } catch { /* cancelled */ } }
+    try { await navigator.clipboard.writeText(`${text} ${link}`); setMsg('Invitation copied. Paste it into a message.'); } catch { setMsg(link); }
+  }
+  return (
+    <div className={`invite${compact ? ' invite--compact' : ''}`}>
+      {!compact && <h3 className="secondary invite__title">Invite a friend</h3>}
+      {!compact && <p className="small">Know someone who stands for respect and dignity? Send them an invitation. We do not store their details.</p>}
+      <div className="invite__btns">
+        <a className="btn btn--quiet btn--small" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`} target="_blank" rel="noreferrer noopener">WhatsApp<span className="visually-hidden"> (opens in a new tab)</span></a>
+        <a className="btn btn--quiet btn--small" href={`mailto:?subject=${encodeURIComponent('Become a Face of the Movement')}&body=${encodeURIComponent(`${text}\n\n${link}`)}`}>Email</a>
+        <button type="button" className="btn btn--quiet btn--small" onClick={share}>{compact ? 'Invite a friend' : 'Share or copy'}</button>
+      </div>
+      <p className="small" role="status">{msg}</p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- personalised graphic
+
+type Shape = 'square' | 'story';
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+function wrap(g: CanvasRenderingContext2D, text: string, max: number) {
+  const words = text.split(/\s+/); const lines: string[] = []; let line = '';
+  for (const w of words) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  return lines;
+}
+function cssFont(v: string, fallback: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fallback;
+}
+
+async function drawGraphic(face: PublicFace, shape: Shape) {
+  const W = 1080, H = shape === 'square' ? 1080 : 1920;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d')!;
+  const display0 = cssFont('--font-display', 'Arial Black, sans-serif');
+  try { await Promise.all([document.fonts.load(`400 64px ${display0}`), document.fonts.load(`600 40px ${cssFont('--font-script', 'serif')}`), document.fonts.load(`700 30px ${cssFont('--font-body', 'sans-serif')}`)]); } catch { /* fall back to system fonts */ }
+  const display = cssFont('--font-display', 'Arial Black, sans-serif');
+  const body = cssFont('--font-body', 'Arial, sans-serif');
+  const script = cssFont('--font-script', 'Georgia, serif');
+  // ground
+  g.fillStyle = '#0b2a6b'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#ffc72c'; g.beginPath(); g.arc(W - 60, 80, 220, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#c8102e'; g.beginPath(); g.arc(40, H - 40, 160, 0, Math.PI * 2); g.fill();
+  // photo
+  const img = await loadImage(face.photoUrl);
+  const pw = shape === 'square' ? 440 : 760, ph = Math.round(pw * 1.25);
+  const px = shape === 'square' ? 70 : (W - pw) / 2, py = shape === 'square' ? (H - ph) / 2 : 250;
+  const r = Math.min(img.width / pw, img.height / ph);
+  const sw = pw * r, sh = ph * r;
+  g.save(); g.beginPath();
+  const rr = (g as CanvasRenderingContext2D & { roundRect?: (x: number, y: number, w: number, h: number, r: number) => void }).roundRect;
+  if (rr) rr.call(g, px, py, pw, ph, 40); else g.rect(px, py, pw, ph);
+  g.clip();
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, px, py, pw, ph); g.restore();
+  // text
+  const tx = shape === 'square' ? px + pw + 60 : 90, tw = shape === 'square' ? W - tx - 60 : W - 180;
+  let y = shape === 'square' ? 210 : py + ph + 120;
+  g.fillStyle = '#ffc72c'; g.font = `700 ${shape === 'square' ? 30 : 40}px ${body}`; g.textBaseline = 'alphabetic';
+  g.fillText('I AM A FACE OF', tx, y); y += shape === 'square' ? 40 : 54; g.fillText('THE MOVEMENT', tx, y);
+  y += shape === 'square' ? 90 : 120;
+  g.fillStyle = '#ffffff'; g.font = `400 ${shape === 'square' ? 64 : 92}px ${display}`;
+  for (const l of wrap(g, face.displayName.toUpperCase(), tw).slice(0, 2)) { g.fillText(l, tx, y); y += shape === 'square' ? 68 : 96; }
+  g.fillStyle = '#dce6f7'; g.font = `600 ${shape === 'square' ? 28 : 38}px ${body}`;
+  g.fillText(`${face.profession} · ${face.country}`.slice(0, 60), tx, y); y += shape === 'square' ? 70 : 100;
+  g.fillStyle = '#ffffff'; g.font = `600 ${shape === 'square' ? 36 : 52}px ${script}`;
+  for (const l of wrap(g, `“${face.statement}”`, tw).slice(0, shape === 'square' ? 6 : 6)) { g.fillText(l, tx, y); y += shape === 'square' ? 46 : 66; }
+  // footer
+  g.fillStyle = '#ffc72c'; g.font = `700 ${shape === 'square' ? 28 : 38}px ${body}`;
+  const fy = H - (shape === 'square' ? 70 : 140);
+  g.fillText('NO WOMAN IS UGLY MOVEMENT', shape === 'square' ? tx : 90, fy);
+  g.fillStyle = '#ffffff'; g.font = `500 ${shape === 'square' ? 26 : 34}px ${body}`;
+  g.fillText('nowomanisugly.org', shape === 'square' ? tx : 90, fy + (shape === 'square' ? 38 : 50));
+  return c;
+}
+
+export function GraphicMaker({ face }: { face: PublicFace }) {
+  const [shape, setShape] = useState<Shape>('square');
+  const [url, setUrl] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let live = true; let made: string | null = null;
+    setUrl(null); setErr('');
+    drawGraphic(face, shape).then((c) => new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))).then((b) => {
+      if (!live || !b) return; made = URL.createObjectURL(b); setUrl(made);
+    }).catch(() => live && setErr('The graphic could not be made in this browser. Please try another browser.'));
+    return () => { live = false; if (made) URL.revokeObjectURL(made); };
+  }, [face, shape]);
+  const file = `${face.displayName.replace(/[^A-Za-z0-9]+/g, '-')}-face-of-the-movement-${shape}.png`;
+  return (
+    <section className="graphic" aria-labelledby="gr-title">
+      <h2 id="gr-title" className="secondary">Your shareable graphic</h2>
+      <p className="small muted">For {face.displayName} to share. Choose a shape, download it and post it on your own channels.</p>
+      <div className="filter" role="group" aria-label="Graphic shape">
+        <button type="button" className="filter__btn" aria-pressed={shape === 'square'} onClick={() => setShape('square')}>Square post</button>
+        <button type="button" className="filter__btn" aria-pressed={shape === 'story'} onClick={() => setShape('story')}>Story (tall)</button>
+      </div>
+      {err ? <p className="field__error"><span>{err}</span></p> : url ? (
+        <>
+          <img src={url} alt={`Graphic: ${face.displayName} is a Face of the No Woman Is Ugly Movement`} className={`graphic__preview graphic__preview--${shape}`} />
+          <div className="actions"><a href={url} download={file} className="btn btn--primary">Download graphic</a></div>
+        </>
+      ) : <Loading label="Making your graphic" />}
+    </section>
   );
 }

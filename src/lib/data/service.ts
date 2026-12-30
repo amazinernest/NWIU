@@ -85,6 +85,10 @@ export interface FacesApi {
   photoUrl(path: string): Promise<string | null>;
   act(kind: 'adult' | 'youth', action: FaceAction, id: string, extra?: { note?: string; fields?: Record<string, unknown> }): Promise<Result<{ emailed?: boolean }>>;
   history(): Promise<FacesHistoryEntry[]>;
+  /** Make a published profile this week's Supporter of the Week (null ends it). */
+  setSpotlight(id: string, on: boolean): Promise<Result>;
+  /** Attach or remove a YouTube video testimonial (needs the person's video permission). */
+  setVideo(id: string, url: string | null): Promise<Result>;
 }
 
 export type DataService = PublicApi & { admin: AdminApi; faces: FacesApi };

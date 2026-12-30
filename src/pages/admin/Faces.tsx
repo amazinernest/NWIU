@@ -23,6 +23,7 @@ const statusLabel: Record<FaceStatus, string> = {
 const isOpen = (s: FaceStatus) => s === 'pending' || s === 'under_review' || s === 'amendment_required';
 const overdue = (f: FaceRecord) => f.status === 'published' && !!f.reviewDueAt && f.reviewDueAt <= new Date().toISOString();
 const dueSoon = (f: FaceRecord) => f.status === 'published' && !!f.reviewDueAt && !overdue(f) && new Date(f.reviewDueAt).getTime() - Date.now() < 30 * 86400000;
+const isSpotlight = (f: FaceRecord) => !!f.spotlightAt && Date.now() - new Date(f.spotlightAt).getTime() < 7 * 86400000;
 const shortDate = (iso?: string | null) => (iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)) : '');
 
 function Status({ s, f }: { s: FaceStatus; f?: FaceRecord }) {
@@ -140,6 +141,8 @@ function FacesOverview({ user, d }: { user: AdminUser; d: ReturnType<typeof useF
           <li><strong>Review</strong> an application: look at the photograph and answers, then approve, reject or ask for a change.</li>
           <li><strong>Publish</strong> an approved profile. Only then is the photograph copied to the public gallery.</li>
           <li>Every profile comes up for <strong>review after six months</strong>. Ask the person if they are happy to stay, then press “Permission renewed”. If you do nothing, the profile hides itself.</li>
+          <li>Pick a <strong>Supporter of the Week</strong> from Gallery management. They are shown at the top of the Faces page and on the homepage for seven days.</li>
+          <li>For people who gave video permission, paste a YouTube link on their profile to add a <strong>video testimonial</strong>.</li>
           <li>A <strong>removal request</strong> means unpublish or withdraw the profile straight away, then mark the request done.</li>
         </ol>
       </section>
@@ -220,7 +223,7 @@ function AdultList({ user, rows, reload, setMsg, filters, empty = 'No applicatio
               </li>
             ))}
           </ul>
-          {current ? <AdultReview key={current.id + current.status + (current.updatedAt ?? '')} f={current} user={user} reload={reload} setMsg={setMsg} /> : <Empty>Choose an application to open it.</Empty>}
+          {current ? <AdultReview key={current.id + current.status + (current.updatedAt ?? '') + (current.spotlightAt ?? '') + (current.videoUrl ?? '')} f={current} user={user} reload={reload} setMsg={setMsg} /> : <Empty>Choose an application to open it.</Empty>}
         </div>
       )}
     </>
@@ -234,8 +237,15 @@ function AdultReview({ f, user, reload, setMsg }: ListProps & { f: FaceRecord })
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState(false);
   const [p, setP] = useState({ displayName: f.displayName, profession: f.profession, country: f.country, city: f.city ?? '', statement: f.statement, values: f.valuesRepresented ?? [], featured: f.featured });
+  const [video, setVideo] = useState(f.videoUrl ?? '');
   useEffect(() => { if (f.photoPath) data.faces.photoUrl(f.photoPath).then(setPhoto); }, [f.photoPath]);
 
+  async function extraAct(fn: () => Promise<{ ok: boolean; error?: string }>, done: string) {
+    setBusy(true);
+    const r = await fn();
+    setBusy(false); setMsg(r.ok ? done : (r as { error: string }).error);
+    if (r.ok) await reload();
+  }
   async function act(action: FaceAction, done: string, extra?: { note?: string; fields?: Record<string, unknown> }) {
     setBusy(true);
     const r = await run('adult', action, f.id, done, extra);
@@ -250,7 +260,7 @@ function AdultReview({ f, user, reload, setMsg }: ListProps & { f: FaceRecord })
         {photo ? <a href={photo} target="_blank" rel="noreferrer"><img src={photo} alt={`Photograph sent by ${f.displayName}`} className="adm-face-photo" /></a> : <div className="adm-face-photo adm-face-photo--none">No photo</div>}
         <div>
           <h2 id="fr-title" className="adm-h2">{f.displayName}</h2>
-          <p><Status s={f.status} f={f} /> {f.featured && <span className="adm-status adm-status--scheduled">Featured</span>}</p>
+          <p><Status s={f.status} f={f} /> {f.featured && <span className="adm-status adm-status--scheduled">Featured</span>} {isSpotlight(f) && <span className="adm-status adm-status--face-rejected">Supporter of the Week</span>}</p>
           <p className="small muted">Applied {when(f.createdAt)}{f.publishedAt ? `. Published ${shortDate(f.publishedAt)}` : ''}{f.reviewDueAt ? `. Review due ${shortDate(f.reviewDueAt)}` : ''}</p>
         </div>
       </div>
@@ -293,6 +303,30 @@ function AdultReview({ f, user, reload, setMsg }: ListProps & { f: FaceRecord })
             <div className="actions">
               {overdue(f) && <button className="btn btn--primary btn--small" disabled={busy} onClick={() => act('renew', `Permission renewed. ${f.displayName} is back in the gallery for six months.`)}>Permission renewed</button>}
               <button className="btn btn--quiet btn--small" disabled={busy} onClick={() => act('unpublish', `${f.displayName} removed from the gallery (still approved).`)}>Unpublish</button>
+            </div>
+          )}
+          {f.status === 'published' && !overdue(f) && (
+            <div className="adm-extra">
+              <h3 className="adm-h3">Supporter of the Week</h3>
+              {isSpotlight(f)
+                ? <p className="small">Chosen {when(f.spotlightAt ?? undefined)}. Shown at the top of the Faces page and on the homepage until {shortDate(new Date(new Date(f.spotlightAt!).getTime() + 7 * 86400000).toISOString())}, or until you choose someone else.</p>
+                : <p className="small muted">Shows this person at the top of the Faces page and on the homepage for seven days. Choosing someone new replaces the current one.</p>}
+              <div className="actions">
+                {isSpotlight(f)
+                  ? <button className="btn btn--quiet btn--small" disabled={busy} onClick={() => extraAct(() => data.faces.setSpotlight(f.id, false), 'Supporter of the Week ended.')}>End Supporter of the Week</button>
+                  : <button className="btn btn--primary btn--small" disabled={busy} onClick={() => extraAct(() => data.faces.setSpotlight(f.id, true), `${f.displayName} is now Supporter of the Week.`)}>Make Supporter of the Week</button>}
+              </div>
+              <h3 className="adm-h3">Video testimonial</h3>
+              {f.consentVideo ? (
+                <>
+                  <p className="small muted">Upload the video to the movement’s YouTube channel (it can be “Unlisted”), then paste its link here. It plays on their profile page.</p>
+                  <div className="adm-inline-field">
+                    <input className="field__input" type="url" placeholder="https://www.youtube.com/watch?v=…" value={video} onChange={(e) => setVideo(e.target.value)} aria-label="YouTube link" />
+                    <button className="btn btn--quiet btn--small" disabled={busy || !video.trim()} onClick={() => extraAct(() => data.faces.setVideo(f.id, video.trim()), 'Video added to the profile.')}>Save video</button>
+                    {f.videoUrl && <button className="btn btn--quiet btn--small" disabled={busy} onClick={() => { setVideo(''); extraAct(() => data.faces.setVideo(f.id, null), 'Video removed.'); }}>Remove</button>}
+                  </div>
+                </>
+              ) : <p className="small muted">This person did not give video permission, so a video cannot be added.</p>}
             </div>
           )}
           {(f.status === 'approved' || f.status === 'published') && (
@@ -430,7 +464,7 @@ function GalleryManagement({ user, rows, reload, setMsg }: ListProps & { rows: F
       )}
       {!live.length ? <Empty>No profiles are in the gallery yet. Approve and publish an application to add one.</Empty> : (
         <table className="adm-table">
-          <thead><tr><th>Photo</th><th>Name</th><th>Country</th><th>Published</th><th>Six-month review</th><th>Featured</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
+          <thead><tr><th>Photo</th><th>Name</th><th>Country</th><th>Published</th><th>Six-month review</th><th>Featured</th><th>Supporter of the Week</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
           <tbody>
             {live.map((f) => (
               <tr key={f.id}>
@@ -440,6 +474,7 @@ function GalleryManagement({ user, rows, reload, setMsg }: ListProps & { rows: F
                 <td className="tnum">{shortDate(f.publishedAt)}</td>
                 <td className="tnum">{overdue(f) ? <span className="adm-status adm-status--face-rejected">Overdue: hidden</span> : dueSoon(f) ? <span className="adm-status adm-status--face-amendment_required">Due {shortDate(f.reviewDueAt)}</span> : shortDate(f.reviewDueAt)}</td>
                 <td>{write ? <label className="adm-inline-check"><input type="checkbox" checked={f.featured} onChange={(e) => act(f, 'edit', e.target.checked ? `${f.displayName} is now featured.` : `${f.displayName} is no longer featured.`, { fields: { featured: e.target.checked } })} /> <span className="visually-hidden">Featured</span></label> : f.featured ? 'Yes' : ''}</td>
+                <td>{isSpotlight(f) ? <span className="adm-status adm-status--face-rejected">This week</span> : write && !overdue(f) ? <button className="btn btn--quiet btn--small" onClick={async () => { const r = await data.faces.setSpotlight(f.id, true); setMsg(r.ok ? `${f.displayName} is now Supporter of the Week.` : r.error); if (r.ok) await reload(); }}>Choose</button> : null}</td>
                 <td className="adm-row-actions">{write && <>
                   {(overdue(f) || dueSoon(f)) && <button className="btn btn--quiet btn--small" onClick={() => act(f, 'renew', `Permission renewed for ${f.displayName} for another six months.`)}>Permission renewed</button>}
                   <button className="btn btn--quiet btn--small" onClick={() => act(f, 'unpublish', `${f.displayName} removed from the gallery.`)}>Unpublish</button>

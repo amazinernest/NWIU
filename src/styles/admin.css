@@ -227,3 +227,6 @@ a.adm-tab.is-current { color: var(--navy); border-bottom-color: var(--navy); }
 .adm-yes { color: #123d28; font-weight: 700; }
 .adm-no { color: #a50d26; }
 .adm-list__item .adm-status { justify-self: start; }
+.adm-extra { padding: 12px 0; border-top: 1px dashed var(--line); }
+.adm-inline-field { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.adm-inline-field .field__input { flex: 1 1 260px; }

@@ -10,6 +10,7 @@ import { data } from '../lib/data';
 import { useAsync, formatDate, readingTime } from '../lib/hooks';
 import { site, storyThemes, pledgeText } from '../content/site';
 import { Release } from './Music';
+import { FacesHomeBand } from './FacesMovement';
 import { heroFaces } from '../content/media';
 import { Fragment, useEffect, useState, type CSSProperties } from 'react';
 
@@ -434,6 +435,7 @@ export default function Home() {
       <MissionBand />
       <Numbers />
       <Faces />
+      <FacesHomeBand />
       <Compare />
       <FitnessTeaser />
       <EducationSection />

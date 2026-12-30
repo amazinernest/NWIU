@@ -137,6 +137,15 @@ export function createSupabaseService(url: string, anonKey: string): DataService
         return data?.signedUrl ?? null;
       },
       act: (kind, action, id, extra = {}) => submit<{ emailed?: boolean }>({ type: 'admin', kind, action, id, ...extra }, 'faces'),
+      async setSpotlight(id, on) {
+        const { error } = await sb.from('faces').update({ spotlight_at: on ? new Date().toISOString() : null }).eq('id', id);
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
+      async setVideo(id, url) {
+        const { error } = await sb.from('faces').update({ video_url: url }).eq('id', id);
+        if (error && /video_url/i.test(error.message)) return { ok: false, error: 'Use a YouTube link (youtube.com/watch?v=…, youtu.be/… or youtube.com/shorts/…), and only for someone who gave video permission.' };
+        return error ? fail(error) : { ok: true, data: undefined };
+      },
       async history() {
         const { data, error } = await sb.rpc('faces_history', { n: 300 });
         return error || !data ? [] : camel<FacesHistoryEntry>(data as Record<string, unknown>[]);

@@ -23,7 +23,7 @@ import { Privacy, Terms, Safeguarding, Accessibility } from './pages/Legal';
 import { Unsubscribe, NewsletterPage, NewsletterConfirm } from "./pages/Unsubscribe";
 import { NotFound } from './pages/NotFound';
 import Fitness from './pages/Fitness';
-import { FacesOfTheMovement, FaceProfile, YoungVoices } from './pages/FacesMovement';
+import { FacesOfTheMovement, FaceProfile, YoungVoices, GlobalWall } from './pages/FacesMovement';
 
 const Admin = lazy(() => import('./pages/admin/Admin'));
 
@@ -65,6 +65,7 @@ export default function App() {
         <Route path="beautiful-faces" element={<BeautifulFaces />} />
         <Route path="beautiful-faces/:slug" element={<StoryPage />} />
         <Route path="faces-of-the-movement" element={<FacesOfTheMovement />} />
+        <Route path="faces-of-the-movement/wall" element={<GlobalWall />} />
         <Route path="faces-of-the-movement/:id" element={<FaceProfile />} />
         <Route path="young-voices" element={<YoungVoices />} />
         <Route path="share-your-story" element={<ShareStory />} />
