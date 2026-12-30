@@ -530,6 +530,7 @@ function History() {
     const c = h.changes ?? {};
     const st = (c as { status?: unknown }).status;
     const to = Array.isArray(st) ? String(st[1] ?? '') : undefined;
+    if (to === 'done') return 'Removal request marked done';
     if (to && to in statusLabel) return `Status → ${statusLabel[to as FaceStatus]}`;
     const keys = Object.keys(c).filter((k) => !['updated_at', 'reviewed_by', 'reviewed_at', 'safeguarding_approved_by'].includes(k));
     return keys.length && h.action === 'edited' ? `Changed ${keys.map((k) => k.replace(/_/g, ' ')).join(', ')}` : actionWords[h.action] ?? h.action;

@@ -226,3 +226,4 @@ a.adm-tab.is-current { color: var(--navy); border-bottom-color: var(--navy); }
 .adm-table--compact td, .adm-table--compact th { padding: 8px 10px; }
 .adm-yes { color: #123d28; font-weight: 700; }
 .adm-no { color: #a50d26; }
+.adm-list__item .adm-status { justify-self: start; }
