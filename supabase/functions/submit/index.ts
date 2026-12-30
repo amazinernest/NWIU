@@ -14,6 +14,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const SITE = Deno.env.get('SITE_URL') ?? 'https://www.nowomanisugly.org';
+const ADMIN_EMAIL = Deno.env.get('ADMIN_NOTIFY_EMAIL') ?? 'info@nowomanisugly.org';
+const KIND_LABEL: Record<string, string> = { volunteer: 'Volunteer application', ambassador: 'Ambassador application', partner: 'Partnership enquiry', school: 'School enquiry', contact: 'Contact message', removal: 'Removal request', fitness: 'Fit & Wellness registration', support: 'Rise, Recover & Thrive support request', mentor: 'Mentor application' };
 // Browsers may call this function from the live site, any origin listed in
 // ALLOWED_ORIGINS (comma-separated), Vercel preview URLs and local development.
 const allowed = new Set([SITE.replace(/\/$/, ''), ...(Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean)]);
@@ -72,7 +74,7 @@ async function sendMail(to: string, subject: string, text: string) {
   await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: Deno.env.get('MAIL_FROM') ?? 'No Woman Is Ugly Movement <hello@nowomanisugly.org>', to, subject, text }),
+    body: JSON.stringify({ from: Deno.env.get('MAIL_FROM') ?? 'No Woman Is Ugly Movement <info@nowomanisugly.org>', to, subject, text }),
   });
 }
 
@@ -165,6 +167,7 @@ async function handle(req: Request): Promise<Response> {
       consent_story: true, consent_photo: !!photo && truthy(body.consentPhoto), privacy_ack: true, age_confirmed: true, ip_hash: ipHash,
     });
     if (error) return json({ error: 'We could not save your story. Please try again.' }, 500);
+    await sendMail(ADMIN_EMAIL, `New story to review: ${title}`, `${displayName} has shared a story for Beautiful Faces.\n\nRead it in the dashboard: ${SITE}/admin/stories`);
     await sendMail(String(body.email), 'We have received your story', `Thank you for sharing "${title}" with the No Woman Is Ugly Movement.\n\nA moderator will read it, usually within two weeks. Nothing will be published without your agreement.\n\nTo withdraw it at any time, reply to this email.`);
     return json({ ok: true });
   }
@@ -179,6 +182,8 @@ async function handle(req: Request): Promise<Response> {
     const fields = Object.fromEntries(Object.entries(raw).slice(0, 20).map(([k, v]) => [k.slice(0, 120), str(v, 3000)]));
     const { error } = await db.from('enquiries').insert({ kind, name, email: String(body.email).trim(), fields, ip_hash: ipHash });
     if (error) return json({ error: 'We could not send that. Please try again.' }, 500);
+    // Support requests can be sensitive: the alert says only that one arrived, never its content.
+    await sendMail(ADMIN_EMAIL, `New ${KIND_LABEL[kind] ?? 'form'} on the website`, `A new ${(KIND_LABEL[kind] ?? 'form').toLowerCase()} has arrived from the website.\n\nOpen it in the dashboard: ${SITE}/admin/enquiries`);
     return json({ ok: true });
   }
 
