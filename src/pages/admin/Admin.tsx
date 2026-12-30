@@ -14,9 +14,10 @@ import { AdminsSection } from './Admins';
 import { MediaSection } from './Media';
 import { StatsSection } from './Stats';
 import { ActivitySection } from './Activity';
+import { FacesSection, facesTabs } from './Faces';
 import '../../styles/admin.css';
 
-type Item = { to: string; label: string; need: Area; icon: string; badge?: 'stories' | 'enquiries' };
+type Item = { to: string; label: string; need: Area; icon: string; badge?: 'stories' | 'enquiries' | 'faces' | 'youth' };
 const groups: { title: string; items: Item[] }[] = [
   { title: 'Inbox', items: [
     { to: 'enquiries', label: 'Forms and applications', need: 'enquiries', icon: '✉', badge: 'enquiries' },
@@ -25,6 +26,11 @@ const groups: { title: string; items: Item[] }[] = [
     { to: 'subscribers', label: 'Newsletter subscribers', need: 'subscribers', icon: '📨' },
     { to: 'donations', label: 'Donations', need: 'donations', icon: '♥' },
   ] },
+  { title: 'Faces of the Movement', items: facesTabs.map((t) => ({
+    to: `faces/${t.key}`, label: t.label, need: (t.youth ? 'youth' : 'faces') as Area,
+    icon: ({ overview: '◎', adults: '🙂', youth: '🛡', pending: '⏳', approved: '✓', gallery: '🖼', consents: '📝', withdrawals: '↩', history: '🕘' } as Record<string, string>)[t.key],
+    badge: t.key === 'pending' ? 'faces' as const : t.key === 'youth' ? 'youth' as const : undefined,
+  })) },
   { title: 'Publish', items: [
     { to: 'articles', label: 'News articles', need: 'articles', icon: '📰' },
     { to: 'events', label: 'Events', need: 'events', icon: '📅' },
@@ -42,11 +48,13 @@ const groups: { title: string; items: Item[] }[] = [
 
 /** Small red counts beside Inbox items that need attention. */
 function useBadges(user: AdminUser | null | undefined) {
-  const [b, setB] = useState<{ stories?: number; enquiries?: number }>({});
+  const [b, setB] = useState<{ stories?: number; enquiries?: number; faces?: number; youth?: number }>({});
   useEffect(() => {
     if (!user) return;
     const load = async () => {
-      const next: { stories?: number; enquiries?: number } = {};
+      const next: { stories?: number; enquiries?: number; faces?: number; youth?: number } = {};
+      if (can(user, 'faces', 'read')) next.faces = (await data.faces.list()).filter((f) => f.status === 'pending').length;
+      if (can(user, 'youth', 'read')) next.youth = (await data.faces.listYouth()).filter((y) => !y.safeguardingApprovedAt && (y.status === 'pending' || y.status === 'under_review')).length;
       if (can(user, 'storySubmissions', 'read')) next.stories = (await data.admin.list('storySubmissions')).filter((s) => s.status === 'pending').length;
       if (can(user, 'enquiries', 'read')) next.enquiries = (await data.admin.list('enquiries')).filter((s) => s.status === 'new').length;
       setB(next);
@@ -200,6 +208,8 @@ export default function Admin() {
         <Routes>
           <Route index element={<Overview user={user} />} />
           <Route path="stories" element={guard(user, 'storySubmissions', <Moderation user={user} />)} />
+          <Route path="faces" element={<Navigate to="/admin/faces/overview" replace />} />
+          <Route path="faces/:tab" element={guard(user, 'faces', <FacesSection user={user} />)} />
           <Route path="enquiries" element={guard(user, 'enquiries', <Enquiries user={user} />)} />
           <Route path="articles" element={guard(user, 'articles', <ContentSection user={user} config={contentConfigs.articles} />)} />
           <Route path="events" element={guard(user, 'events', <ContentSection user={user} config={contentConfigs.events} />)} />

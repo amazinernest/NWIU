@@ -35,7 +35,22 @@ const ok = <T,>(data: T): Result<T> => ({ ok: true, data });
 
 const isLive = (x: { status: string; publishAt?: string | null }) => x.status === 'published' && (!x.publishAt || x.publishAt <= new Date().toISOString());
 
+const noFaces = { ok: false as const, error: 'This preview has no server. Faces of the Movement works on the live website.' };
+
 export const localService: DataService = {
+  faces: {
+    async gallery() { return []; },
+    async youthVoices() { return []; },
+    async submit(_i, g) { const c = guardCheck(g); if (c === 'drop') return ok({}); return c ?? noFaces; },
+    async submitYouth(_i, g) { const c = guardCheck(g); if (c === 'drop') return ok(undefined); return c ?? noFaces; },
+    async withdraw(_i, g) { const c = guardCheck(g); if (c === 'drop') return ok(undefined); return c ?? noFaces; },
+    async list() { return []; },
+    async listYouth() { return []; },
+    async withdrawals() { return []; },
+    async photoUrl() { return null; },
+    async act() { return noFaces; },
+    async history() { return []; },
+  },
   async publishedStories() { await wait(150); return db.stories.filter((s) => s.status === 'approved').sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')); },
   async story(slug) { await wait(100); return db.stories.find((s) => s.slug === slug && s.status === 'approved') ?? null; },
   async publishedArticles() { await wait(150); return db.articles.filter((a) => isLive(a)).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')); },

@@ -43,6 +43,8 @@ export const navGroups: NavGroup[] = [
   ] },
   { label: 'Get Involved', items: [
     { label: 'Stand With Us', to: '/stand-with-us', note: 'Add your name to the public pledge' },
+    { label: 'Faces of the Movement', to: '/faces-of-the-movement', note: 'Lend your face and your voice' },
+    { label: 'Young Voices', to: '/young-voices', note: 'For young people aged 13 to 17' },
     { label: 'Rise, Recover & Thrive', to: '/get-involved/rise-recover-thrive', note: 'Support for women and girls affected' },
     { label: 'Ways to Get Involved', to: '/get-involved', note: 'Find your place in the movement' },
     { label: 'Volunteer', to: '/get-involved/volunteer', note: 'Give your time and skills' },
@@ -59,6 +61,7 @@ export const footerNav: NavItem[] = [
   { label: 'Beautiful Faces', to: '/beautiful-faces' },
   { label: 'Education', to: '/education' },
   { label: 'Fit & Wellness', to: '/fit-and-wellness' },
+  { label: 'Faces of the Movement', to: '/faces-of-the-movement' },
   { label: 'Get Involved', to: '/get-involved' },
   { label: 'Music', to: '/music' },
   { label: 'Events', to: '/events' },

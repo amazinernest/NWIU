@@ -6,7 +6,7 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DataService } from './service';
-import type { AdminUser, AuditEntry, CollectionName, MediaFile, PledgeStats, PublicStats, PublicSupporter, Result, SiteSettings, SiteStats, TeamMember } from './types';
+import type { AdminUser, AuditEntry, FaceRecord, FacesHistoryEntry, FaceWithdrawal, PublicFace, PublicYouthVoice, YouthRecord, CollectionName, MediaFile, PledgeStats, PublicStats, PublicSupporter, Result, SiteSettings, SiteStats, TeamMember } from './types';
 
 // Invite and password-reset links arrive as /admin#access_token=...&type=invite|recovery.
 // Read the type before the Supabase client consumes and clears the hash.
@@ -81,8 +81,8 @@ export function createSupabaseService(url: string, anonKey: string): DataService
     createdAt: o.created_at ?? '',
   });
 
-  async function submit<T = undefined>(body: Record<string, unknown> | FormData): Promise<Result<T>> {
-    const { data, error } = await sb.functions.invoke('submit', { body });
+  async function submit<T = undefined>(body: Record<string, unknown> | FormData, fn = 'submit'): Promise<Result<T>> {
+    const { data, error } = await sb.functions.invoke(fn, { body });
     if (error) {
       try {
         const ctx = await (error as { context?: Response }).context?.json();
@@ -93,7 +93,55 @@ export function createSupabaseService(url: string, anonKey: string): DataService
     return { ok: true, data: data as T };
   }
 
+  const guardFields = (fd: FormData, guard: { website?: string; startedAt: number; turnstileToken?: string }) => {
+    fd.set('website', guard.website ?? ''); fd.set('startedAt', String(guard.startedAt)); fd.set('turnstileToken', guard.turnstileToken ?? '');
+  };
+
   return {
+    faces: {
+      async gallery() {
+        const { data, error } = await sb.rpc('public_faces');
+        return error || !data ? [] : camel<PublicFace>(data as Record<string, unknown>[]);
+      },
+      async youthVoices() {
+        const { data, error } = await sb.rpc('public_youth_voices');
+        return error || !data ? [] : camel<PublicYouthVoice>(data as Record<string, unknown>[]);
+      },
+      submit(input, guard) {
+        const fd = new FormData();
+        fd.set('type', 'face');
+        const { photo, values, ...rest } = input;
+        for (const [k, v] of Object.entries(rest)) fd.set(k, String(v ?? ''));
+        fd.set('values', JSON.stringify(values));
+        if (photo) fd.set('photo', photo);
+        guardFields(fd, guard);
+        return submit<{ confirmEmailSent?: boolean }>(fd, 'faces');
+      },
+      submitYouth: (input, guard) => submit({ type: 'youth', ...input, ...guard }, 'faces'),
+      withdraw: (input, guard) => submit({ type: 'withdraw', ...input, ...guard }, 'faces'),
+      async list() {
+        const { data, error } = await sb.from('faces').select('*').order('created_at', { ascending: false });
+        if (error) throw error;
+        return camel<FaceRecord>(data);
+      },
+      async listYouth() {
+        const { data, error } = await sb.from('youth_voices').select('*').order('created_at', { ascending: false });
+        return error || !data ? [] : camel<YouthRecord>(data);
+      },
+      async withdrawals() {
+        const { data, error } = await sb.from('face_withdrawals').select('*').order('created_at', { ascending: false });
+        return error || !data ? [] : camel<FaceWithdrawal>(data);
+      },
+      async photoUrl(path) {
+        const { data } = await sb.storage.from('face-photos').createSignedUrl(path, 600);
+        return data?.signedUrl ?? null;
+      },
+      act: (kind, action, id, extra = {}) => submit<{ emailed?: boolean }>({ type: 'admin', kind, action, id, ...extra }, 'faces'),
+      async history() {
+        const { data, error } = await sb.rpc('faces_history', { n: 300 });
+        return error || !data ? [] : camel<FacesHistoryEntry>(data as Record<string, unknown>[]);
+      },
+    },
     async publishedStories() {
       const { data } = await sb.from('stories').select('*').eq('status', 'approved').order('published_at', { ascending: false });
       return camel(data);

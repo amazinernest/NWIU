@@ -1,6 +1,6 @@
 import type {
   AdminUser, Article, PledgeInput, PledgeStats, PublicSupporter, MediaFile, CollectionName, Collections, EnquiryKind, EventItem, MusicRelease, Resource,
-  Result, Role, SiteSettings, SpamGuard, Story, StoryInput, SiteStats, TrackKind, TeamMember, AuditEntry, PublicStats } from './types';
+  Result, Role, SiteSettings, PublicFace, FaceInput, FaceRecord, PublicYouthVoice, YouthInput, YouthRecord, FaceWithdrawal, WithdrawalInput, FacesHistoryEntry, FaceAction, SpamGuard, Story, StoryInput, SiteStats, TrackKind, TeamMember, AuditEntry, PublicStats } from './types';
 
 export interface PublicApi {
   publishedStories(): Promise<Story[]>;
@@ -71,9 +71,25 @@ export interface AdminApi {
   setPassword(password: string): Promise<Result>;
 }
 
-export type DataService = PublicApi & { admin: AdminApi };
+/** Faces of the Movement and Young Voices. */
+export interface FacesApi {
+  gallery(): Promise<PublicFace[]>;
+  youthVoices(): Promise<PublicYouthVoice[]>;
+  submit(input: FaceInput, guard: SpamGuard): Promise<Result<{ confirmEmailSent?: boolean }>>;
+  submitYouth(input: YouthInput, guard: SpamGuard): Promise<Result>;
+  withdraw(input: WithdrawalInput, guard: SpamGuard): Promise<Result>;
+  // staff
+  list(): Promise<FaceRecord[]>;
+  listYouth(): Promise<YouthRecord[]>;
+  withdrawals(): Promise<FaceWithdrawal[]>;
+  photoUrl(path: string): Promise<string | null>;
+  act(kind: 'adult' | 'youth', action: FaceAction, id: string, extra?: { note?: string; fields?: Record<string, unknown> }): Promise<Result<{ emailed?: boolean }>>;
+  history(): Promise<FacesHistoryEntry[]>;
+}
 
-export type Area = CollectionName | 'settings' | 'media' | 'statistics';
+export type DataService = PublicApi & { admin: AdminApi; faces: FacesApi };
+
+export type Area = CollectionName | 'settings' | 'media' | 'statistics' | 'faces' | 'youth';
 export type Level = 'none' | 'view' | 'edit';
 
 /** The areas the super admin can grant, in the order the dashboard lists them. */
@@ -87,6 +103,8 @@ export const areas: { key: Area; label: string }[] = [
   { key: 'resources', label: 'Education resources' },
   { key: 'releases', label: 'Music releases' },
   { key: 'media', label: 'Media library' },
+  { key: 'faces', label: 'Faces of the Movement (adults)' },
+  { key: 'youth', label: 'Young Voices (safeguarding staff only)' },
   { key: 'pledges', label: 'Pledges' },
   { key: 'subscribers', label: 'Newsletter subscribers' },
   { key: 'donations', label: 'Donations' },
@@ -103,6 +121,8 @@ export function defaultLevel(role: Role, area: Area): Level {
     case 'storySubmissions': return role === 'moderator' ? 'edit' : 'none';
     case 'enquiries': return role === 'editor' ? 'edit' : 'none';
     case 'pledges': return role === 'moderator' ? 'view' : 'none';
+    case 'faces': return role === 'moderator' ? 'edit' : role === 'editor' ? 'view' : 'none';
+    case 'youth': return 'none';
     case 'statistics': return 'view';
     default: return 'none';
   }

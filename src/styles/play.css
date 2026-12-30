@@ -220,3 +220,42 @@ h1, h2, .display, .major, .secondary, .statement, .big-num {
 }
 @media (max-width: 360px) { .logo__name { font-size: 0.85rem; } }
 @media (max-width: 480px) { .logo__mark svg { width: 100%; height: 100%; } }
+
+/* ---------- Faces of the Movement ---------- */
+.faces-hero__line { font-size: var(--fs-secondary); color: var(--ink); line-height: 1.15; display: block; }
+.faces-hero__text { max-width: 68ch; margin-top: var(--s-4); }
+.faces-hero__call { color: var(--red); font-size: var(--fs-lead); }
+.faces-filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin: var(--s-5) 0 var(--s-5); padding: 16px 20px; background: var(--surface); border-radius: var(--radius-card); }
+.faces-filters label { display: grid; gap: 6px; font-weight: 600; font-size: var(--fs-small); color: var(--navy); min-width: 170px; }
+.faces-filters__check { display: flex !important; align-items: center; gap: 8px; min-height: 48px; min-width: 0 !important; }
+.faces-filters__check input { width: 20px; height: 20px; accent-color: var(--navy); }
+.faces-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(20px, 3vw, 36px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.face-card { position: relative; display: grid; gap: 8px; }
+.face-card:focus-within { outline: 3px solid var(--focus); outline-offset: 6px; border-radius: 8px; }
+.face-card__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card); background: var(--navy); box-shadow: var(--shadow-hard); }
+.face-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.face-card:hover .face-card__media img { transform: scale(1.03); }
+.face-card__badge { position: absolute; top: 12px; left: 12px; background: var(--yellow); color: var(--navy); font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.face-card__name { font-family: var(--font-display); text-transform: uppercase; font-size: var(--fs-h3); line-height: 1.1; color: var(--navy); margin-top: 8px; }
+.face-card__link { text-decoration: none; color: inherit; }
+.face-card__link::after { content: ''; position: absolute; inset: 0; }
+.face-card__link:focus-visible { outline: none; }
+.face-card__who { color: var(--text-muted); font-weight: 600; font-size: var(--fs-small); }
+.face-card__quote { font-family: var(--font-display); font-style: italic; color: var(--ink); margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.face-profile__photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-card); box-shadow: var(--shadow-hard); }
+.face-profile__quote { margin: var(--s-5) 0; max-width: 30ch; }
+.face-profile__label { text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--red); margin: 0 0 8px; }
+.face-values { list-style: none; padding: 0; margin: 0 0 var(--s-4); display: flex; flex-wrap: wrap; gap: 8px; }
+.face-values li { background: var(--butter); color: var(--navy); font-weight: 600; padding: 6px 14px; border-radius: 999px; font-size: var(--fs-small); }
+.face-photo-pick { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.face-photo-pick__preview { width: 96px; height: 120px; object-fit: cover; border-radius: 12px; }
+.faces-consents { display: grid; gap: 12px; }
+.faces-consents legend, .form fieldset > legend { font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.faces-empty { text-align: left; }
+.voices-grid { list-style: none; padding: 0; margin: var(--s-5) 0 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.voice-card { background: var(--sky); border-radius: var(--radius-card); padding: clamp(20px, 2.4vw, 32px); display: grid; gap: 12px; align-content: space-between; }
+.voice-card:nth-child(3n+2) { background: var(--butter); }
+.voice-card:nth-child(3n+3) { background: var(--cloud); }
+.voice-card__text { margin: 0; font-size: var(--fs-lead); color: var(--ink); }
+.voice-card__text p + p { margin-top: .7em; }
+.voice-card__who { font-weight: 700; color: var(--navy); }

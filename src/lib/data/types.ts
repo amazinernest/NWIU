@@ -117,6 +117,8 @@ export interface SiteSettings {
   musicPublished: boolean;
   donationsLive: boolean;
   showPublicStats?: boolean;
+  /** Young Voices form accepts contributions. Off until the safeguarding lead turns it on. */
+  youthOpen?: boolean;
 }
 
 export type EnquiryKind = 'volunteer' | 'ambassador' | 'partner' | 'school' | 'contact' | 'removal' | 'fitness' | 'support' | 'mentor';
@@ -276,3 +278,43 @@ export interface SiteStats {
   countries: { country: string; visitors: number }[];
   music: { id: string; title: string; plays: number; downloads: number; playsAllTime: number; downloadsAllTime: number }[];
 }
+
+// ---------- Faces of the Movement ----------
+
+export const FACE_VALUES = ['Respect', 'Dignity', 'Confidence', 'Inclusion', 'Kindness', 'Self-worth', 'Equality', 'Empathy', 'Courage', 'Diversity'] as const;
+export type FaceStatus = 'pending' | 'under_review' | 'approved' | 'rejected' | 'amendment_required' | 'published' | 'withdrawn';
+
+/** What the public gallery shows. Never contains email, full name or private notes. */
+export interface PublicFace {
+  id: string; displayName: string; profession: string; country: string; city?: string | null;
+  statement: string; valuesRepresented: string[]; photoUrl: string; featured: boolean; publishedAt: string;
+}
+export interface FaceInput {
+  fullName: string; displayName: string; email: string; country: string; city?: string; profession: string;
+  photo: File | null; whySupport: string; statement: string; values: string[]; socialHandle?: string; websiteUrl?: string;
+  consentWebsite: boolean; consentSocial: boolean; consentPrint: boolean; consentVideo: boolean; privacyAck: boolean; ageConfirmed: boolean;
+}
+/** Full record, staff only. */
+export interface FaceRecord {
+  id: string; fullName: string; displayName: string; email: string; country: string; city?: string | null; profession: string;
+  photoPath?: string | null; photoUrl?: string | null; whySupport: string; statement: string; valuesRepresented: string[];
+  socialHandle?: string | null; websiteUrl?: string | null;
+  consentWebsite: boolean; consentSocial: boolean; consentPrint: boolean; consentVideo: boolean; privacyAck: boolean; ageConfirmed: boolean; consentAt: string;
+  status: FaceStatus; featured: boolean; adminNote?: string | null; reviewedAt?: string | null; publishedAt?: string | null; reviewDueAt?: string | null;
+  createdAt: string; updatedAt?: string;
+}
+
+export interface PublicYouthVoice { id: string; chosenName: string; ageBand: '13-15' | '16-17'; country?: string | null; contribution: string; publishedAt: string; }
+export interface YouthInput {
+  chosenName: string; ageBand: '13-15' | '16-17' | ''; country?: string; contribution: string;
+  guardianName: string; guardianEmail: string; guardianRelationship: string; guardianPermission: boolean; youngAgreement: boolean;
+}
+export interface YouthRecord {
+  id: string; chosenName: string; ageBand: '13-15' | '16-17'; country?: string | null; contribution: string; publicContribution?: string | null;
+  guardianName: string; guardianEmail: string; guardianRelationship: string; guardianPermission: boolean; youngAgreement: boolean; consentAt: string;
+  status: FaceStatus; adminNote?: string | null; safeguardingApprovedAt?: string | null; publishedAt?: string | null; createdAt: string;
+}
+export interface FaceWithdrawal { id: string; kind: 'adult' | 'youth'; name: string; email: string; details?: string | null; status: 'new' | 'done'; handledAt?: string | null; createdAt: string; }
+export interface WithdrawalInput { kind: 'adult' | 'youth'; name: string; email: string; details?: string }
+export interface FacesHistoryEntry { id: number; at: string; actorName?: string | null; action: string; area: 'faces' | 'youth'; label?: string | null; changes?: Record<string, unknown> | null }
+export type FaceAction = 'review' | 'approve' | 'reject' | 'amend' | 'edit' | 'publish' | 'unpublish' | 'withdraw' | 'erase' | 'renew' | 'withdrawal_done';
