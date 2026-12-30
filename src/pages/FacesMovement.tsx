@@ -706,8 +706,8 @@ async function drawGraphic(face: PublicFace, shape: Shape) {
   g.fillStyle = '#c8102e'; g.beginPath(); g.arc(40, H - 40, 160, 0, Math.PI * 2); g.fill();
   // photo
   const img = await loadImage(face.photoUrl);
-  const pw = shape === 'square' ? 440 : 760, ph = Math.round(pw * 1.25);
-  const px = shape === 'square' ? 70 : (W - pw) / 2, py = shape === 'square' ? (H - ph) / 2 : 250;
+  const pw = shape === 'square' ? 440 : 620, ph = Math.round(pw * 1.25);
+  const px = shape === 'square' ? 70 : (W - pw) / 2, py = shape === 'square' ? (H - ph) / 2 : 170;
   const r = Math.min(img.width / pw, img.height / ph);
   const sw = pw * r, sh = ph * r;
   g.save(); g.beginPath();
@@ -717,7 +717,7 @@ async function drawGraphic(face: PublicFace, shape: Shape) {
   g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, px, py, pw, ph); g.restore();
   // text
   const tx = shape === 'square' ? px + pw + 60 : 90, tw = shape === 'square' ? W - tx - 60 : W - 180;
-  let y = shape === 'square' ? 210 : py + ph + 120;
+  let y = shape === 'square' ? 210 : py + ph + 110;
   g.fillStyle = '#ffc72c'; g.font = `700 ${shape === 'square' ? 30 : 40}px ${body}`; g.textBaseline = 'alphabetic';
   g.fillText('I AM A FACE OF', tx, y); y += shape === 'square' ? 40 : 54; g.fillText('THE MOVEMENT', tx, y);
   y += shape === 'square' ? 90 : 120;
@@ -726,7 +726,7 @@ async function drawGraphic(face: PublicFace, shape: Shape) {
   g.fillStyle = '#dce6f7'; g.font = `600 ${shape === 'square' ? 28 : 38}px ${body}`;
   g.fillText(`${face.profession} · ${face.country}`.slice(0, 60), tx, y); y += shape === 'square' ? 70 : 100;
   g.fillStyle = '#ffffff'; g.font = `600 ${shape === 'square' ? 36 : 52}px ${script}`;
-  for (const l of wrap(g, `“${face.statement}”`, tw).slice(0, shape === 'square' ? 6 : 6)) { g.fillText(l, tx, y); y += shape === 'square' ? 46 : 66; }
+  for (const l of wrap(g, `“${face.statement}”`, tw).slice(0, shape === 'square' ? 6 : 4)) { g.fillText(l, tx, y); y += shape === 'square' ? 46 : 66; }
   // footer
   g.fillStyle = '#ffc72c'; g.font = `700 ${shape === 'square' ? 28 : 38}px ${body}`;
   const fy = H - (shape === 'square' ? 70 : 140);
